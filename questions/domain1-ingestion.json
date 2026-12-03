@@ -1,0 +1,2383 @@
+{
+  "domain": 1,
+  "domain_name": "Data Ingestion and Transformation",
+  "weight": 34,
+  "questions": [
+    {
+      "id": "D1-001",
+      "domain": 1,
+      "topic": "Kinesis vs Firehose",
+      "service": "Kinesis",
+      "difficulty": "easy",
+      "question": "A fintech company needs to detect fraudulent card transactions within one second of the swipe. A custom application must read each event, run a machine learning model, and trigger an alert. Which service should ingest the transaction stream?",
+      "options": [
+        "Kinesis Data Streams",
+        "Kinesis Data Firehose",
+        "Amazon SQS standard queue",
+        "Amazon EventBridge"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Kinesis Data Streams supports real-time custom consumers that can process each record within milliseconds of arrival.",
+      "why_wrong": {
+        "1": "Firehose is a delivery service that loads data into destinations; it does not support custom real-time consumer applications.",
+        "2": "SQS is a message queue for decoupling components, not a streaming service with ordered replayable records.",
+        "3": "EventBridge routes discrete events between AWS services; it is not designed for high-volume streaming ingestion."
+      }
+    },
+    {
+      "id": "D1-002",
+      "domain": 1,
+      "topic": "Kinesis vs Firehose",
+      "service": "Firehose",
+      "difficulty": "easy",
+      "question": "A media website generates 50,000 clickstream events per second and wants them delivered to Amazon S3 as compressed files with no custom code to write or servers to manage. Which service is the simplest fit?",
+      "options": [
+        "Kinesis Data Firehose",
+        "Kinesis Data Streams",
+        "AWS Lambda",
+        "Amazon MSK"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Firehose is fully managed and delivers streaming data to S3, Redshift, and other destinations with built-in buffering, compression, and format conversion.",
+      "why_wrong": {
+        "1": "Data Streams requires you to write and operate consumer applications to move data onward.",
+        "2": "Lambda alone would require custom code to batch, compress, and write the events to S3.",
+        "3": "MSK is a managed Kafka service that still requires producers, consumers, and connector configuration."
+      }
+    },
+    {
+      "id": "D1-003",
+      "domain": 1,
+      "topic": "Kinesis vs Firehose",
+      "service": "Kinesis",
+      "difficulty": "medium",
+      "question": "A data engineer is comparing Kinesis Data Streams and Kinesis Data Firehose for a new ingestion pipeline. Which TWO statements are true? Select TWO.",
+      "options": [
+        "Kinesis Data Streams retains records for up to 365 days and supports multiple independent custom consumers",
+        "Kinesis Data Firehose delivers data to destinations such as S3 and Redshift without custom consumer code",
+        "Kinesis Data Firehose supports replaying records from a specific sequence number days later",
+        "Kinesis Data Streams automatically converts incoming JSON records to Apache Parquet",
+        "Kinesis Data Firehose requires the customer to provision and manage shards for throughput"
+      ],
+      "correct": [
+        0,
+        1
+      ],
+      "explanation": "Data Streams is a replayable stream with custom consumers and long retention, while Firehose is a managed delivery service that needs no consumer code.",
+      "why_wrong": {
+        "2": "Replay from a sequence number is a Data Streams feature; Firehose delivers data onward and does not retain records for replay.",
+        "3": "Format conversion to Parquet or ORC is a Firehose feature, not a Data Streams feature.",
+        "4": "Shard provisioning applies to Data Streams; Firehose scales automatically without shards."
+      }
+    },
+    {
+      "id": "D1-004",
+      "domain": 1,
+      "topic": "Kinesis vs Firehose",
+      "service": "Kinesis",
+      "difficulty": "medium",
+      "question": "An IoT platform ingests sensor data into Kinesis Data Streams at a sustained rate of 5 MB per second. Each record is 1 KB. How many shards are required to support this write throughput?",
+      "options": [
+        "1 shard",
+        "2 shards",
+        "5 shards",
+        "10 shards"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "Each shard supports up to 1 MB per second of writes (or 1,000 records per second), so 5 MB per second needs 5 shards.",
+      "why_wrong": {
+        "0": "One shard supports only 1 MB per second of writes, far below 5 MB per second.",
+        "1": "Two shards support only 2 MB per second of writes, far below 5 MB per second.",
+        "3": "Ten shards would support 10 MB per second, which is more than needed and would cost extra."
+      }
+    },
+    {
+      "id": "D1-005",
+      "domain": 1,
+      "topic": "Kinesis vs Firehose",
+      "service": "Firehose",
+      "difficulty": "medium",
+      "question": "A retail company uses Kinesis Data Firehose to deliver order events to Amazon S3 for analytics. The analytics team wants new files in S3 at least every 60 seconds during peak hours, even if each file is small. Which Firehose setting should the engineer adjust?",
+      "options": [
+        "Buffer interval",
+        "Shard count",
+        "Retention period",
+        "Partition key"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Firehose flushes a buffered batch to the destination when either the buffer size or the buffer interval is reached, so lowering the interval to 60 seconds controls delivery latency.",
+      "why_wrong": {
+        "1": "Firehose has no shards; shard count is a Kinesis Data Streams concept.",
+        "2": "Retention period applies to Data Streams, not to Firehose delivery timing.",
+        "3": "Firehose does not use a partition key; dynamic partitioning uses JQ expressions, not shard partition keys."
+      }
+    },
+    {
+      "id": "D1-006",
+      "domain": 1,
+      "topic": "Kinesis vs Firehose",
+      "service": "Kinesis",
+      "difficulty": "hard",
+      "question": "A gaming company streams player events to Kinesis Data Streams. Events for the same player must be processed in order, and a single slow consumer must not block other players. The team uses the player ID as the partition key. A few celebrity players generate 100 times more events than average players, causing one shard to throttle. What is the best remediation?",
+      "options": [
+        "Use a more granular partition key, such as player ID combined with session ID",
+        "Increase the retention period to 365 days",
+        "Switch the stream to on-demand capacity mode",
+        "Enable enhanced fan-out on the stream"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "A hot shard is caused by a skewed partition key; combining player ID with session ID spreads a single player's events across shards while keeping per-session order.",
+      "why_wrong": {
+        "1": "Retention period controls how long records are stored, not throughput distribution across shards.",
+        "2": "On-demand mode scales total capacity but does not fix uneven distribution caused by a hot partition key.",
+        "3": "Enhanced fan-out increases read throughput for consumers; it does not fix write throttling on a hot shard."
+      }
+    },
+    {
+      "id": "D1-007",
+      "domain": 1,
+      "topic": "Kinesis vs Firehose",
+      "service": "Firehose",
+      "difficulty": "medium",
+      "question": "A company wants to stream application logs to Amazon S3 and Amazon Redshift, transform the records with a Lambda function, and convert the S3 output to Apache Parquet. Which TWO capabilities does Kinesis Data Firehose provide natively for this use case? Select TWO.",
+      "options": [
+        "Invoking a Lambda function to transform each record before delivery",
+        "Converting JSON input to Apache Parquet or ORC in S3",
+        "Running SQL queries directly against the stream with no destination",
+        "Providing exactly-once delivery to Amazon Redshift",
+        "Retaining records for replay by multiple consumers for up to 365 days"
+      ],
+      "correct": [
+        0,
+        1
+      ],
+      "explanation": "Firehose supports Lambda-based record transformation and built-in format conversion to Parquet or ORC for S3 destinations.",
+      "why_wrong": {
+        "2": "Running SQL over a stream is a Managed Service for Apache Flink capability, not a Firehose feature.",
+        "3": "Firehose delivers at-least-once; it does not guarantee exactly-once delivery to Redshift.",
+        "4": "Long retention with replay by multiple consumers is a Kinesis Data Streams feature, not Firehose."
+      }
+    },
+    {
+      "id": "D1-008",
+      "domain": 1,
+      "topic": "Kinesis vs Firehose",
+      "service": "Kinesis",
+      "difficulty": "hard",
+      "question": "A logistics company has a Kinesis Data Streams consumer using the Kinesis Client Library (KCL) that processes shipment events. After a deployment, the team notices some records are processed twice when a worker restarts. Which statement best explains this behavior?",
+      "options": [
+        "Kinesis Data Streams provides at-least-once delivery, so a worker that fails after processing but before checkpointing will reprocess records",
+        "Kinesis Data Streams guarantees exactly-once delivery, so the duplicates must come from the producer",
+        "The KCL automatically deduplicates records by sequence number across restarts",
+        "Increasing the shard count eliminates duplicate processing after restarts"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Kinesis Data Streams delivers at-least-once; if a worker crashes after processing records but before checkpointing its position, those records are delivered again on restart.",
+      "why_wrong": {
+        "1": "Kinesis Data Streams does not guarantee exactly-once delivery; duplicates can occur on the consumer side.",
+        "2": "The KCL tracks checkpoints but does not deduplicate records itself; applications must handle idempotency.",
+        "3": "Shard count affects throughput and parallelism, not the at-least-once delivery semantics."
+      }
+    },
+    {
+      "id": "D1-009",
+      "domain": 1,
+      "topic": "MSK (Managed Streaming for Apache Kafka)",
+      "service": "MSK",
+      "difficulty": "easy",
+      "question": "A company runs self-managed Apache Kafka on EC2 and spends significant time patching brokers and replacing failed nodes. They want to keep using Kafka APIs and their existing producers and consumers with minimal operational overhead. Which service should they migrate to?",
+      "options": [
+        "Amazon MSK",
+        "Kinesis Data Streams",
+        "Amazon SQS",
+        "AWS Glue streaming"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Amazon MSK is a fully managed Apache Kafka service that is compatible with existing Kafka clients while AWS handles broker patching and maintenance.",
+      "why_wrong": {
+        "1": "Kinesis Data Streams uses different APIs, so existing Kafka producers and consumers would need rewriting.",
+        "2": "SQS is a message queue service, not a Kafka-compatible streaming platform.",
+        "3": "Glue streaming is an ETL service for processing streams, not a Kafka broker replacement."
+      }
+    },
+    {
+      "id": "D1-010",
+      "domain": 1,
+      "topic": "MSK (Managed Streaming for Apache Kafka)",
+      "service": "MSK",
+      "difficulty": "medium",
+      "question": "A data engineer needs to stream data from an Amazon MSK cluster into Amazon S3 for long-term analytics. They want a fully managed connector with no custom code. Which MSK feature should they use?",
+      "options": [
+        "MSK Connect",
+        "MSK Serverless",
+        "Kafka MirrorMaker 2.0 on EC2",
+        "MSK Replicator"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "MSK Connect is the fully managed Kafka Connect service that runs connectors such as the S3 sink connector without managing worker fleets.",
+      "why_wrong": {
+        "1": "MSK Serverless is a cluster deployment mode, not a connector framework for moving data to S3.",
+        "2": "Running MirrorMaker on EC2 is self-managed and requires the team to operate the workers themselves.",
+        "3": "MSK Replicator replicates topics between Kafka clusters; it does not sink data to S3."
+      }
+    },
+    {
+      "id": "D1-011",
+      "domain": 1,
+      "topic": "MSK (Managed Streaming for Apache Kafka)",
+      "service": "MSK",
+      "difficulty": "medium",
+      "question": "A team is designing a multi-region disaster recovery strategy for an Amazon MSK cluster. Which TWO capabilities help replicate Kafka topics across regions? Select TWO.",
+      "options": [
+        "MSK Replicator",
+        "Kafka MirrorMaker 2.0",
+        "Kinesis Data Firehose",
+        "AWS Glue Data Catalog",
+        "Amazon EventBridge Scheduler"
+      ],
+      "correct": [
+        0,
+        1
+      ],
+      "explanation": "Both MSK Replicator (fully managed) and MirrorMaker 2.0 replicate topics, consumer offsets, and topic configuration between Kafka clusters.",
+      "why_wrong": {
+        "2": "Firehose delivers streaming data to destinations such as S3; it does not replicate Kafka topics between clusters.",
+        "3": "The Glue Data Catalog stores table metadata; it does not replicate Kafka topics.",
+        "4": "EventBridge Scheduler invokes targets on a schedule; it does not replicate Kafka data."
+      }
+    },
+    {
+      "id": "D1-012",
+      "domain": 1,
+      "topic": "MSK (Managed Streaming for Apache Kafka)",
+      "service": "MSK",
+      "difficulty": "hard",
+      "question": "An MSK cluster stores 30 TB of streaming data with a 7-day retention period. The finance team reports storage costs are growing faster than expected. Which change most directly reduces MSK storage cost while keeping the data available for consumers?",
+      "options": [
+        "Enable tiered storage so older segments move to lower-cost storage",
+        "Increase the number of broker nodes",
+        "Switch the cluster to provisioned throughput mode",
+        "Reduce the number of partitions per topic"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "MSK tiered storage offloads older log segments to cost-effective storage while keeping them readable, directly lowering storage cost.",
+      "why_wrong": {
+        "1": "Adding brokers increases cost and adds capacity rather than reducing storage expense.",
+        "2": "Throughput mode affects network performance, not the cost of storing retained data.",
+        "3": "Partition count affects parallelism and throughput, not the total bytes retained."
+      }
+    },
+    {
+      "id": "D1-013",
+      "domain": 1,
+      "topic": "MSK (Managed Streaming for Apache Kafka)",
+      "service": "MSK",
+      "difficulty": "medium",
+      "question": "A company wants to authenticate MSK clients using IAM roles instead of managing SASL passwords or certificates. Which MSK authentication option should they choose?",
+      "options": [
+        "IAM access control",
+        "SASL/SCRAM with Secrets Manager",
+        "Mutual TLS with ACM Private CA",
+        "Unauthenticated plaintext access"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "MSK supports IAM access control, letting clients authenticate with IAM credentials and policies instead of passwords or certificates.",
+      "why_wrong": {
+        "1": "SASL/SCRAM still requires managing usernames and passwords stored in Secrets Manager.",
+        "2": "Mutual TLS requires issuing and managing client certificates through a private CA.",
+        "3": "Unauthenticated plaintext access provides no authentication at all and is not suitable for production."
+      }
+    },
+    {
+      "id": "D1-014",
+      "domain": 1,
+      "topic": "MSK (Managed Streaming for Apache Kafka)",
+      "service": "MSK",
+      "difficulty": "hard",
+      "question": "A producer sends messages to an MSK topic with replication factor 3 and min.insync.replicas set to 2. One broker goes offline. What happens to produce requests that require acknowledgements from all in-sync replicas?",
+      "options": [
+        "Produce requests still succeed because two in-sync replicas remain available",
+        "Produce requests fail until the offline broker is restored",
+        "Messages are automatically rerouted to a different topic",
+        "The topic becomes read-only for all consumers"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "With replication factor 3 and min.insync.replicas=2, the two remaining in-sync replicas satisfy the acknowledgement requirement, so writes continue.",
+      "why_wrong": {
+        "1": "Writes only fail if fewer than min.insync.replicas remain available, which is not the case here.",
+        "2": "Kafka never reroutes messages to a different topic when a broker fails.",
+        "3": "Consumers can still read from the surviving replicas; the topic does not become read-only."
+      }
+    },
+    {
+      "id": "D1-015",
+      "domain": 1,
+      "topic": "DMS and CDC",
+      "service": "DMS",
+      "difficulty": "easy",
+      "question": "A company must migrate a 2 TB on-premises Oracle database to Amazon Aurora PostgreSQL with less than 15 minutes of downtime. The migration must copy the existing data and then continuously replicate changes until cutover. Which service should they use?",
+      "options": [
+        "AWS Database Migration Service (DMS)",
+        "AWS Glue",
+        "Amazon DataSync",
+        "AWS Backup"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "DMS performs a full load followed by change data capture (CDC) replication, enabling near-zero-downtime database migrations.",
+      "why_wrong": {
+        "1": "Glue is an ETL service for analytics data, not a database migration tool with CDC.",
+        "2": "DataSync transfers files between storage systems; it does not replicate database changes.",
+        "3": "AWS Backup creates backups for recovery; it does not migrate or replicate databases."
+      }
+    },
+    {
+      "id": "D1-016",
+      "domain": 1,
+      "topic": "DMS and CDC",
+      "service": "DMS",
+      "difficulty": "medium",
+      "question": "A DMS task is replicating changes from a MySQL source to an Amazon Redshift target using CDC. Updates arrive at the target, but deletes on the source are not being applied. Which DMS behavior most likely explains this?",
+      "options": [
+        "The target endpoint has BatchApplyEnabled set to true, which batches changes and drops delete operations",
+        "The source database binary logging is disabled",
+        "The DMS replication instance is undersized",
+        "The target table has no primary key defined"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "When BatchApplyEnabled is true for a Redshift target, DMS applies changes in batches and delete operations are not supported in that mode.",
+      "why_wrong": {
+        "1": "If binary logging were disabled, CDC would not capture updates either, but updates are arriving.",
+        "2": "An undersized replication instance causes latency, not the selective loss of delete operations.",
+        "3": "A missing primary key affects update and delete matching generally, but the specific known cause for Redshift is BatchApplyEnabled."
+      }
+    },
+    {
+      "id": "D1-017",
+      "domain": 1,
+      "topic": "DMS and CDC",
+      "service": "DMS",
+      "difficulty": "medium",
+      "question": "A data engineer configures DMS CDC on a PostgreSQL source database. Which prerequisite must be enabled on the source so DMS can capture ongoing changes?",
+      "options": [
+        "Logical replication with a logical replication slot",
+        "Read replicas for the source database",
+        "Automated backups only",
+        "Multi-AZ deployment"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "DMS uses PostgreSQL logical decoding through a replication slot to read the write-ahead log and capture row-level changes.",
+      "why_wrong": {
+        "1": "Read replicas serve read traffic; they are not the mechanism DMS uses to capture changes.",
+        "2": "Automated backups alone do not expose a change stream for CDC.",
+        "3": "Multi-AZ improves availability but does not enable change capture."
+      }
+    },
+    {
+      "id": "D1-018",
+      "domain": 1,
+      "topic": "DMS and CDC",
+      "service": "DMS",
+      "difficulty": "medium",
+      "question": "A company is migrating a large SQL Server database to Amazon RDS for PostgreSQL with DMS. Which TWO statements about DMS are correct? Select TWO.",
+      "options": [
+        "DMS automatically converts the source schema, stored procedures, and views to the target engine",
+        "DMS supports a full load followed by ongoing CDC replication to minimize downtime",
+        "DMS automatically rewrites all application SQL to match the target engine",
+        "DMS requires the source database to be shut down during the full load",
+        "DMS can replicate data between different database engines, such as SQL Server to PostgreSQL"
+      ],
+      "correct": [
+        1,
+        4
+      ],
+      "explanation": "DMS supports full load plus CDC for low-downtime migration and can replicate between different database engines.",
+      "why_wrong": {
+        "0": "DMS migrates data, not schemas; schema and code conversion for heterogeneous migrations is done by AWS SCT.",
+        "2": "DMS migrates data, not application SQL; applications must be updated separately.",
+        "3": "DMS reads from a live source during the full load; the source does not need to be shut down."
+      }
+    },
+    {
+      "id": "D1-019",
+      "domain": 1,
+      "topic": "DMS and CDC",
+      "service": "DMS",
+      "difficulty": "hard",
+      "question": "A DMS task replicates a table containing a large object (LOB) column from Oracle to Amazon S3. The target files contain truncated LOB values. Which DMS setting should the engineer adjust?",
+      "options": [
+        "InlineLobMaxSize or switch LOB handling to full LOB mode",
+        "Increase the replication instance class",
+        "Enable parallel load for the table",
+        "Change the target endpoint to use CSV format"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "DMS offers limited LOB mode with an InlineLobMaxSize threshold; values above it are truncated unless full LOB mode is used or the threshold is raised.",
+      "why_wrong": {
+        "1": "A larger replication instance improves throughput but does not change LOB truncation behavior.",
+        "2": "Parallel load speeds up the full load; it does not affect how LOB columns are handled.",
+        "3": "The output file format does not control LOB truncation."
+      }
+    },
+    {
+      "id": "D1-020",
+      "domain": 1,
+      "topic": "DMS and CDC",
+      "service": "DMS",
+      "difficulty": "hard",
+      "question": "During a DMS CDC task from Oracle, the engineer sees the CDC latency growing and the source archive logs filling up. Which action best reduces CDC latency and log pressure?",
+      "options": [
+        "Increase the number of DMS tasks to parallelize table loads",
+        "Reduce the task's commit rate by lowering BatchApplyTimeoutMin",
+        "Ensure the DMS task is reading archived logs promptly and tune the task settings to keep up with the redo generation rate",
+        "Enable CloudWatch Logs for the replication instance"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "CDC latency grows when the task falls behind the source redo generation; keeping the task caught up prevents archived log accumulation and reduces latency.",
+      "why_wrong": {
+        "0": "Parallelizing full loads helps initial load speed but does not address CDC lag on redo logs.",
+        "1": "Lowering the batch timeout increases commit frequency and overhead rather than reducing lag.",
+        "3": "CloudWatch logging improves visibility but does not change replication throughput."
+      }
+    },
+    {
+      "id": "D1-021",
+      "domain": 1,
+      "topic": "DMS and CDC",
+      "service": "DMS",
+      "difficulty": "easy",
+      "question": "A data engineer must choose between DMS CDC and a nightly batch extract for replicating order data from an operational database to a data lake. Which TWO factors favor using DMS CDC? Select TWO.",
+      "options": [
+        "The business needs changes reflected in the data lake within minutes",
+        "The source database is a file-based SQLite database on a laptop",
+        "The team wants to avoid placing heavy full-scan queries on the operational database",
+        "The data only changes once per quarter",
+        "The target is an on-premises tape archive"
+      ],
+      "correct": [
+        0,
+        2
+      ],
+      "explanation": "CDC delivers near-real-time changes and reads the database transaction log instead of running expensive full scans against the operational system.",
+      "why_wrong": {
+        "1": "DMS does not support SQLite on a laptop as a CDC source.",
+        "3": "Quarterly changes do not justify continuous CDC; a periodic batch extract is simpler.",
+        "4": "A tape archive is not a DMS target for near-real-time replication."
+      }
+    },
+    {
+      "id": "D1-022",
+      "domain": 1,
+      "topic": "DMS and CDC",
+      "service": "DMS",
+      "difficulty": "medium",
+      "question": "A company uses DMS to replicate data from Amazon RDS for MySQL to Amazon Kinesis Data Streams so downstream applications can consume change events. What is the correct DMS target endpoint type for this design?",
+      "options": [
+        "Kinesis Data Streams as a DMS target endpoint",
+        "Amazon S3 as a DMS target endpoint",
+        "Amazon Redshift as a DMS target endpoint",
+        "Amazon DynamoDB as a DMS target endpoint"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "DMS supports Kinesis Data Streams as a target, publishing CDC change records as stream events for downstream consumers.",
+      "why_wrong": {
+        "1": "S3 is a valid DMS target but delivers files, not a live stream for downstream applications.",
+        "2": "Redshift is a valid DMS target but is a warehouse, not a streaming endpoint.",
+        "3": "DynamoDB is a valid DMS target but is a NoSQL table, not a stream."
+      }
+    },
+    {
+      "id": "D1-023",
+      "domain": 1,
+      "topic": "Glue crawlers and ETL jobs",
+      "service": "Glue",
+      "difficulty": "easy",
+      "question": "A company lands thousands of CSV files in Amazon S3 every day. Analysts need to query them with Amazon Athena, but the file schemas are not registered anywhere. What is the simplest way to discover and register these schemas?",
+      "options": [
+        "Run an AWS Glue crawler over the S3 bucket to populate the Glue Data Catalog",
+        "Write a Lambda function to parse every CSV file header manually",
+        "Create the tables manually in Athena each morning",
+        "Use DMS to replicate the CSV files into Redshift"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "A Glue crawler inspects S3 data, infers schemas, and creates or updates tables in the Glue Data Catalog that Athena can query.",
+      "why_wrong": {
+        "1": "A custom Lambda parser is unnecessary manual work when crawlers already infer schemas automatically.",
+        "2": "Manually creating tables daily is error-prone and does not scale with thousands of files.",
+        "3": "DMS replicates databases; it does not discover schemas from CSV files in S3."
+      }
+    },
+    {
+      "id": "D1-024",
+      "domain": 1,
+      "topic": "Glue crawlers and ETL jobs",
+      "service": "Glue",
+      "difficulty": "medium",
+      "question": "A Glue crawler runs nightly over an S3 data lake. New columns have appeared in the source files, but the catalog tables are unchanged. Which crawler configuration most likely explains this?",
+      "options": [
+        "The crawler is configured to ignore schema changes and only add new tables",
+        "The crawler runs too frequently",
+        "The S3 bucket has versioning enabled",
+        "The IAM role lacks s3:PutObject permission"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "A crawler's schema change policy can be set to ignore changes; with that setting it will not add new columns to existing tables.",
+      "why_wrong": {
+        "1": "Running more frequently would not prevent schema updates; it would detect them sooner.",
+        "2": "S3 versioning does not affect whether a crawler updates table schemas.",
+        "3": "Missing s3:PutObject would block writes, but crawlers read data and write to the catalog, not to S3."
+      }
+    },
+    {
+      "id": "D1-025",
+      "domain": 1,
+      "topic": "Glue crawlers and ETL jobs",
+      "service": "Glue",
+      "difficulty": "medium",
+      "question": "A data engineer builds a Glue ETL job that reads JSON files from S3, flattens nested structures, and writes Apache Parquet to another S3 prefix. Which Glue feature lets the engineer write this transformation using SQL-like statements instead of Spark code?",
+      "options": [
+        "AWS Glue Studio visual ETL with SQL transforms",
+        "Glue DataBrew",
+        "Glue Schema Registry",
+        "Glue job bookmarks"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Glue Studio provides a visual ETL authoring experience that supports SQL-based transforms without writing Spark code.",
+      "why_wrong": {
+        "1": "DataBrew is a visual data preparation tool for profiling and cleaning, not a Glue ETL job authoring surface.",
+        "2": "The Schema Registry validates streaming record schemas; it does not author ETL transformations.",
+        "3": "Job bookmarks track processed data to avoid reprocessing; they do not define transformations."
+      }
+    },
+    {
+      "id": "D1-026",
+      "domain": 1,
+      "topic": "Glue crawlers and ETL jobs",
+      "service": "Glue",
+      "difficulty": "medium",
+      "question": "A Glue ETL job processes a growing S3 dataset every night. The team wants to avoid reprocessing files that were already processed on previous runs. Which TWO Glue features help achieve this? Select TWO.",
+      "options": [
+        "Job bookmarks",
+        "S3 event notifications triggering the job on every new object",
+        "AWS Glue Data Catalog",
+        "Using job bookmarks with the job.bookmark.enabled option set to true",
+        "Increasing the number of DPUs"
+      ],
+      "correct": [
+        0,
+        3
+      ],
+      "explanation": "Job bookmarks record the state of previously processed data, and enabling them with job.bookmark.enabled tells the job to process only new data.",
+      "why_wrong": {
+        "1": "S3 event notifications trigger jobs on arrival but do not track which files were already processed.",
+        "2": "The Data Catalog stores table metadata; it does not track ETL processing state.",
+        "4": "Adding DPUs increases compute capacity but does not prevent reprocessing old files."
+      }
+    },
+    {
+      "id": "D1-027",
+      "domain": 1,
+      "topic": "Glue crawlers and ETL jobs",
+      "service": "Glue",
+      "difficulty": "hard",
+      "question": "A Glue job reads a 500 GB dataset from S3 and runs slowly. CloudWatch shows most executors idle while a few tasks run for a long time. The input files vary widely in size, from 1 KB to 2 GB. What is the most likely cause and best fix?",
+      "options": [
+        "Data skew from uneven file sizes; use Glue's file grouping or repartition the data into evenly sized files",
+        "The job needs more DPUs, so increase the worker count to the maximum",
+        "The Glue Data Catalog is out of date and must be re-crawled",
+        "The job bookmark is disabled, causing repeated processing"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Uneven input file sizes create skewed Spark partitions, leaving some executors idle; grouping small files or repartitioning balances the work.",
+      "why_wrong": {
+        "1": "Adding workers does not fix skew; the large partitions still dominate the runtime.",
+        "2": "A stale catalog affects schema metadata, not task execution balance.",
+        "3": "A disabled bookmark causes reprocessing of old data, not uneven executor utilization."
+      }
+    },
+    {
+      "id": "D1-028",
+      "domain": 1,
+      "topic": "Glue crawlers and ETL jobs",
+      "service": "Glue",
+      "difficulty": "medium",
+      "question": "A company stores raw data in S3 as JSON and wants to query it efficiently with Athena. Which Glue ETL output format and practice gives the best query performance and lowest cost?",
+      "options": [
+        "Convert to Apache Parquet with Snappy compression and partition by date",
+        "Keep the data as JSON and add more Glue crawlers",
+        "Convert to CSV with GZIP compression and no partitions",
+        "Store the data as Avro without compression"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Parquet is columnar and splittable, Snappy compression reduces scanned bytes, and date partitioning lets Athena prune irrelevant data.",
+      "why_wrong": {
+        "1": "Keeping JSON means Athena scans full records and all columns, which is slow and expensive.",
+        "2": "CSV is row-based and unpartitioned, so Athena scans entire files for every query.",
+        "3": "Avro without compression is row-based and larger on disk than compressed Parquet."
+      }
+    },
+    {
+      "id": "D1-029",
+      "domain": 1,
+      "topic": "Glue crawlers and ETL jobs",
+      "service": "Glue",
+      "difficulty": "easy",
+      "question": "A Glue job needs to read data from a JDBC database inside a private VPC. What must the engineer configure so the Glue job can reach the database?",
+      "options": [
+        "A Glue connection with the VPC subnet, security group, and JDBC credentials",
+        "A public internet gateway on the Glue job",
+        "An S3 VPC endpoint only",
+        "A NAT gateway in the Glue job's subnet"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "A Glue connection defines the VPC networking details and credentials that allow Glue jobs to reach JDBC data stores inside a VPC.",
+      "why_wrong": {
+        "1": "Glue jobs do not get a public internet gateway attached directly.",
+        "2": "An S3 VPC endpoint provides access to S3, not to a JDBC database in a VPC.",
+        "3": "A NAT gateway provides outbound internet access, not private connectivity to a JDBC database."
+      }
+    },
+    {
+      "id": "D1-030",
+      "domain": 1,
+      "topic": "Glue crawlers and ETL jobs",
+      "service": "Glue",
+      "difficulty": "hard",
+      "question": "A data engineer is designing a Glue-based pipeline that ingests data from S3, applies transformations, and loads Amazon Redshift. Which TWO statements about AWS Glue are true? Select TWO.",
+      "options": [
+        "Glue ETL jobs run on Apache Spark and can scale using Data Processing Units (DPUs)",
+        "Glue crawlers can automatically infer schema and partition structure from S3 data",
+        "Glue jobs can only read data from Amazon S3",
+        "Glue requires the customer to provision and patch the Spark cluster hosts",
+        "Glue Data Catalog tables can only be queried by Amazon Athena"
+      ],
+      "correct": [
+        0,
+        1
+      ],
+      "explanation": "Glue ETL jobs are serverless Spark jobs scaled with DPUs, and crawlers infer schema and partitions from S3 data into the Data Catalog.",
+      "why_wrong": {
+        "2": "Glue jobs can read from many sources, including JDBC databases, DynamoDB, and streaming sources.",
+        "3": "Glue is serverless; AWS manages the underlying Spark infrastructure and patching.",
+        "4": "Data Catalog tables can be queried by Athena, Redshift Spectrum, EMR, and other services."
+      }
+    },
+    {
+      "id": "D1-031",
+      "domain": 1,
+      "topic": "Glue crawlers and ETL jobs",
+      "service": "Glue",
+      "difficulty": "medium",
+      "question": "A Glue job fails with an out-of-memory error while joining a 10 GB dimension table with a 2 TB fact table. Which optimization should the engineer try first?",
+      "options": [
+        "Broadcast the small dimension table to all executors using a broadcast join",
+        "Increase the fact table partition count to 10,000",
+        "Disable job bookmarks",
+        "Convert the fact table from Parquet to JSON"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Broadcasting the small dimension table avoids shuffling the large fact table and greatly reduces memory pressure during the join.",
+      "why_wrong": {
+        "1": "Adding partitions increases parallelism but does not fix the shuffle-heavy join of a large fact table.",
+        "2": "Job bookmarks control reprocessing, not join memory usage.",
+        "3": "Converting Parquet to JSON increases data size and scan cost, making the problem worse."
+      }
+    },
+    {
+      "id": "D1-032",
+      "domain": 1,
+      "topic": "Glue crawlers and ETL jobs",
+      "service": "Glue",
+      "difficulty": "easy",
+      "question": "An e-commerce company wants business analysts to clean and normalize messy product catalog data without writing code. Which AWS service provides a visual, no-code data preparation experience that integrates with Glue?",
+      "options": [
+        "AWS Glue DataBrew",
+        "AWS Glue Studio",
+        "Amazon QuickSight",
+        "AWS Lake Formation"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Glue DataBrew is a visual data preparation tool that lets analysts profile, clean, and normalize data without writing code.",
+      "why_wrong": {
+        "1": "Glue Studio is a visual ETL authoring tool for building jobs, not a no-code data profiling and cleaning workspace.",
+        "2": "QuickSight is a business intelligence dashboarding service, not a data preparation tool.",
+        "3": "Lake Formation governs access to data lake tables; it does not clean or normalize data."
+      }
+    },
+    {
+      "id": "D1-033",
+      "domain": 1,
+      "topic": "Glue streaming",
+      "service": "Glue",
+      "difficulty": "medium",
+      "question": "A company streams website events through Kinesis Data Streams and needs to continuously clean, enrich, and write them to S3 in Parquet format. Which Glue capability is designed for this continuous processing?",
+      "options": [
+        "AWS Glue streaming ETL jobs",
+        "AWS Glue crawlers on a schedule",
+        "AWS Glue DataBrew jobs",
+        "AWS Glue Schema Registry alone"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Glue streaming ETL jobs continuously consume from Kinesis or Kafka, apply transformations, and write results to destinations such as S3.",
+      "why_wrong": {
+        "1": "Crawlers discover schema on a schedule; they do not continuously transform streaming data.",
+        "2": "DataBrew jobs are batch-oriented data preparation, not continuous stream processing.",
+        "3": "The Schema Registry only validates and stores schemas; it does not process stream records."
+      }
+    },
+    {
+      "id": "D1-034",
+      "domain": 1,
+      "topic": "Glue streaming",
+      "service": "Glue",
+      "difficulty": "hard",
+      "question": "A Glue streaming job reads from a Kinesis Data Stream with a 5-minute windowed aggregation. After a job restart, the output shows duplicate aggregates for the same window. What is the most likely cause?",
+      "options": [
+        "The job uses at-least-once processing, so windows reprocessed after a restart can emit duplicate results",
+        "The Kinesis stream retention period is too short",
+        "The Glue Data Catalog table was not updated before the restart",
+        "The job bookmark is enabled for streaming jobs"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Glue streaming jobs process with at-least-once semantics; a restart can replay records and re-emit aggregates for windows already written.",
+      "why_wrong": {
+        "1": "Retention period affects how long records are available, not whether aggregates are duplicated after restart.",
+        "2": "The Data Catalog stores schema metadata and does not affect windowed aggregation output.",
+        "3": "Job bookmarks are a batch feature; streaming jobs track offsets instead."
+      }
+    },
+    {
+      "id": "D1-035",
+      "domain": 1,
+      "topic": "Glue streaming",
+      "service": "Glue",
+      "difficulty": "medium",
+      "question": "A team is evaluating AWS Glue streaming ETL for a Kinesis Data Streams source. Which TWO statements are true? Select TWO.",
+      "options": [
+        "Glue streaming jobs can read from Kinesis Data Streams and Apache Kafka sources",
+        "Glue streaming jobs support event-time windowed aggregations",
+        "Glue streaming jobs guarantee exactly-once delivery to Amazon S3",
+        "Glue streaming jobs require a continuously running crawler to function",
+        "Glue streaming jobs can only write to Amazon Redshift"
+      ],
+      "correct": [
+        0,
+        1
+      ],
+      "explanation": "Glue streaming supports Kinesis and Kafka sources and can perform windowed aggregations over event time.",
+      "why_wrong": {
+        "2": "Glue streaming provides at-least-once semantics, not an exactly-once guarantee to S3.",
+        "3": "Crawlers are not required for streaming jobs to run; they only populate the catalog.",
+        "4": "Glue streaming can write to S3, Redshift, and other destinations, not only Redshift."
+      }
+    },
+    {
+      "id": "D1-036",
+      "domain": 1,
+      "topic": "Glue streaming",
+      "service": "Glue",
+      "difficulty": "easy",
+      "question": "A ride-sharing company wants to detect surge pricing conditions from a live stream of ride requests. Which combination of services fits best?",
+      "options": [
+        "Kinesis Data Streams with a Glue streaming ETL job writing aggregates to S3",
+        "A nightly Glue batch job reading CSV files from S3",
+        "DMS CDC from the operational database",
+        "A Glue crawler running every hour"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Kinesis provides the live event stream and a Glue streaming job can aggregate it continuously for near-real-time surge detection.",
+      "why_wrong": {
+        "1": "A nightly batch job is too slow for live surge pricing decisions.",
+        "2": "DMS CDC replicates database changes; it is not designed for streaming event aggregation.",
+        "3": "A crawler only discovers schema; it does not process streaming events."
+      }
+    },
+    {
+      "id": "D1-037",
+      "domain": 1,
+      "topic": "S3 ingestion and Transfer Acceleration",
+      "service": "S3",
+      "difficulty": "easy",
+      "question": "A media company in Sydney uploads large video files to an S3 bucket in us-east-1. Uploads over the public internet are slow and unreliable. Which S3 feature uses AWS edge locations to accelerate these uploads?",
+      "options": [
+        "S3 Transfer Acceleration",
+        "S3 Versioning",
+        "S3 Object Lock",
+        "S3 Storage Lens"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "S3 Transfer Acceleration routes uploads through nearby CloudFront edge locations over the AWS global network, improving speed for distant clients.",
+      "why_wrong": {
+        "1": "Versioning keeps multiple versions of objects; it does not speed up uploads.",
+        "2": "Object Lock prevents object deletion or modification; it does not affect transfer speed.",
+        "3": "Storage Lens provides storage analytics; it does not accelerate transfers."
+      }
+    },
+    {
+      "id": "D1-038",
+      "domain": 1,
+      "topic": "S3 ingestion and Transfer Acceleration",
+      "service": "S3",
+      "difficulty": "medium",
+      "question": "A company needs to ingest 500 GB of data per day from on-premises servers into S3. The on-premises network connection is a 1 Gbps AWS Direct Connect link. Which ingestion approach is most appropriate for this recurring transfer?",
+      "options": [
+        "Use AWS DataSync with the Direct Connect link for scheduled, incremental transfers",
+        "Mail the data on Snowball devices every day",
+        "Upload with S3 Transfer Acceleration over the public internet",
+        "Use multipart upload from a single EC2 instance"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "DataSync automates scheduled, incremental transfers over Direct Connect and verifies data integrity, fitting a recurring daily workload.",
+      "why_wrong": {
+        "1": "Snowball is for one-time or infrequent large migrations, not a daily 500 GB transfer.",
+        "2": "Transfer Acceleration uses the public internet and would not take advantage of the Direct Connect link.",
+        "3": "A single-instance multipart upload is manual and does not provide scheduling or incremental sync."
+      }
+    },
+    {
+      "id": "D1-039",
+      "domain": 1,
+      "topic": "S3 ingestion and Transfer Acceleration",
+      "service": "S3",
+      "difficulty": "medium",
+      "question": "A data engineer uploads a 20 GB file to S3 using a single PUT request and the upload fails repeatedly near completion. What is the recommended fix?",
+      "options": [
+        "Use multipart upload so failed parts can be retried independently",
+        "Enable S3 Versioning on the bucket",
+        "Increase the S3 bucket request rate limit",
+        "Use S3 Transfer Acceleration with a single PUT"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Multipart upload splits large objects into parts that can be uploaded in parallel and retried individually, making large uploads reliable.",
+      "why_wrong": {
+        "1": "Versioning protects against overwrites; it does not fix failed large uploads.",
+        "2": "S3 scales request rates automatically; there is no bucket request rate limit to raise.",
+        "3": "Transfer Acceleration speeds up the network path but a single PUT of 20 GB still fails as one unit."
+      }
+    },
+    {
+      "id": "D1-040",
+      "domain": 1,
+      "topic": "S3 ingestion and Transfer Acceleration",
+      "service": "S3",
+      "difficulty": "medium",
+      "question": "A company is migrating 100 TB of file data from an on-premises NFS file server to Amazon S3. Which TWO capabilities does AWS DataSync provide for this migration? Select TWO.",
+      "options": [
+        "Incremental synchronization that copies only changed files on subsequent runs",
+        "Automatic verification of transferred data integrity",
+        "Real-time change data capture from a relational database",
+        "Conversion of files into Apache Parquet format",
+        "Built-in SQL transformation of file contents"
+      ],
+      "correct": [
+        0,
+        1
+      ],
+      "explanation": "DataSync performs incremental transfers of changed files and verifies data integrity after each transfer.",
+      "why_wrong": {
+        "2": "Real-time database CDC is a DMS capability, not a DataSync file-transfer feature.",
+        "3": "DataSync copies files as-is; it does not convert them to Parquet.",
+        "4": "DataSync does not transform file contents with SQL."
+      }
+    },
+    {
+      "id": "D1-041",
+      "domain": 1,
+      "topic": "S3 ingestion and Transfer Acceleration",
+      "service": "S3",
+      "difficulty": "hard",
+      "question": "A data lake receives millions of small JSON files per day in S3, and Athena queries are slow because each query opens many files. Which ingestion-side change best improves query performance?",
+      "options": [
+        "Consolidate small files into larger Parquet files during ingestion",
+        "Enable S3 Transfer Acceleration",
+        "Increase the number of S3 prefixes",
+        "Enable S3 Intelligent-Tiering"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Compaction into larger columnar Parquet files reduces the number of files Athena must open and the bytes scanned per query.",
+      "why_wrong": {
+        "1": "Transfer Acceleration speeds up uploads; it does not change file layout or query performance.",
+        "2": "More prefixes help write throughput but do not reduce the small-file problem for readers.",
+        "3": "Intelligent-Tiering optimizes storage cost, not query performance over many small files."
+      }
+    },
+    {
+      "id": "D1-042",
+      "domain": 1,
+      "topic": "S3 ingestion and Transfer Acceleration",
+      "service": "S3",
+      "difficulty": "easy",
+      "question": "A company wants to automatically move newly uploaded S3 objects to Amazon S3 Glacier Deep Archive after 90 days and delete them after 7 years. Which S3 feature implements this?",
+      "options": [
+        "S3 Lifecycle rules",
+        "S3 Replication",
+        "S3 Event Notifications",
+        "S3 Object Lambda"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "S3 Lifecycle rules transition objects between storage classes and expire them based on age.",
+      "why_wrong": {
+        "1": "Replication copies objects to another bucket or region; it does not age objects through storage classes.",
+        "2": "Event notifications trigger actions on object events; they do not manage storage class transitions.",
+        "3": "Object Lambda transforms objects on retrieval; it does not manage lifecycle transitions."
+      }
+    },
+    {
+      "id": "D1-043",
+      "domain": 1,
+      "topic": "S3 ingestion and Transfer Acceleration",
+      "service": "S3",
+      "difficulty": "medium",
+      "question": "An application writes data to S3 from hundreds of EC2 instances in a VPC. The team wants this traffic to stay on the AWS private network and avoid NAT gateway data processing charges. What should they configure?",
+      "options": [
+        "A gateway VPC endpoint for Amazon S3",
+        "S3 Transfer Acceleration",
+        "An internet gateway for the VPC",
+        "A transit gateway attachment"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "A gateway VPC endpoint for S3 routes traffic privately within AWS and avoids NAT gateway charges for S3 access.",
+      "why_wrong": {
+        "1": "Transfer Acceleration uses the public internet via edge locations, not the private VPC network.",
+        "2": "An internet gateway routes traffic over the public internet, which is what the team wants to avoid.",
+        "3": "A transit gateway connects VPCs and on-premises networks; it does not provide private S3 access."
+      }
+    },
+    {
+      "id": "D1-044",
+      "domain": 1,
+      "topic": "S3 ingestion and Transfer Acceleration",
+      "service": "S3",
+      "difficulty": "hard",
+      "question": "A data engineer is ingesting data into S3 from multiple producers and notices occasional overwrites when two producers write the same key simultaneously. Which S3 feature helps prevent lost updates in this scenario?",
+      "options": [
+        "S3 conditional writes using the If-None-Match header",
+        "S3 Versioning alone",
+        "S3 Transfer Acceleration",
+        "S3 multipart upload"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Conditional writes with If-None-Match let a writer fail the request if the object already exists, preventing silent overwrites.",
+      "why_wrong": {
+        "1": "Versioning preserves overwritten versions but does not prevent the overwrite itself.",
+        "2": "Transfer Acceleration affects network speed, not write concurrency.",
+        "3": "Multipart upload splits large objects; it does not guard against concurrent writes to the same key."
+      }
+    },
+    {
+      "id": "D1-045",
+      "domain": 1,
+      "topic": "AppFlow",
+      "service": "AppFlow",
+      "difficulty": "easy",
+      "question": "A sales team uses Salesforce and wants customer records automatically copied into Amazon S3 every hour so analysts can join them with order data. No custom code should be required. Which service should the engineer use?",
+      "options": [
+        "Amazon AppFlow",
+        "AWS Glue",
+        "Amazon DMS",
+        "AWS DataSync"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "AppFlow provides no-code scheduled and event-driven data flows from SaaS applications such as Salesforce into AWS destinations like S3.",
+      "why_wrong": {
+        "1": "Glue is an ETL service that would require building a job and a Salesforce connector setup.",
+        "2": "DMS migrates relational databases; it does not integrate with SaaS applications like Salesforce.",
+        "3": "DataSync transfers files between storage systems; it does not pull records from SaaS applications."
+      }
+    },
+    {
+      "id": "D1-046",
+      "domain": 1,
+      "topic": "AppFlow",
+      "service": "AppFlow",
+      "difficulty": "medium",
+      "question": "An AppFlow flow pulls contact data from Salesforce into S3. The security team requires that sensitive fields such as phone numbers be masked before the data lands in S3. Which AppFlow feature addresses this?",
+      "options": [
+        "Field mapping with data masking transformations in the flow",
+        "Enabling S3 Versioning on the destination bucket",
+        "Using a Glue crawler after the flow runs",
+        "Scheduling the flow to run only at night"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "AppFlow supports mapping and transformation rules, including masking sensitive fields, as data moves through the flow.",
+      "why_wrong": {
+        "1": "S3 Versioning preserves object versions; it does not mask field values.",
+        "2": "A Glue crawler discovers schemas; it does not mask sensitive data.",
+        "3": "Scheduling controls timing, not the content of the transferred data."
+      }
+    },
+    {
+      "id": "D1-047",
+      "domain": 1,
+      "topic": "AppFlow",
+      "service": "AppFlow",
+      "difficulty": "medium",
+      "question": "A company uses Amazon AppFlow to ingest data from several SaaS applications into AWS. Which TWO statements about AppFlow are true? Select TWO.",
+      "options": [
+        "AppFlow can trigger flows on a schedule or in response to SaaS events",
+        "AppFlow supports bidirectional flows, writing data back to the SaaS application",
+        "AppFlow requires the customer to manage Kafka brokers for each source",
+        "AppFlow can only write to Amazon Redshift",
+        "AppFlow flows must be written in Python"
+      ],
+      "correct": [
+        0,
+        1
+      ],
+      "explanation": "AppFlow supports scheduled and event-triggered flows and can write data back to supported SaaS applications as well as ingest from them.",
+      "why_wrong": {
+        "2": "AppFlow is a fully managed integration service; it does not require managing Kafka brokers.",
+        "3": "AppFlow supports S3, Redshift, and other destinations, not only Redshift.",
+        "4": "AppFlow flows are configured in the console or API; they do not require Python code."
+      }
+    },
+    {
+      "id": "D1-048",
+      "domain": 1,
+      "topic": "AppFlow",
+      "service": "AppFlow",
+      "difficulty": "medium",
+      "question": "A marketing team wants Zendesk ticket data in Amazon S3, but only tickets created or updated since the last run. Which AppFlow capability supports this incremental ingestion?",
+      "options": [
+        "Incremental data transfer using a timestamp-based filter",
+        "Full refresh on every run",
+        "DMS CDC from the Zendesk database",
+        "Manual CSV export from Zendesk"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "AppFlow supports incremental transfers that pull only records changed since the last run, typically using an updated-at timestamp.",
+      "why_wrong": {
+        "1": "A full refresh would copy all tickets every run, wasting time and cost.",
+        "2": "DMS cannot access the Zendesk SaaS database directly for CDC.",
+        "3": "Manual CSV exports are not automated and do not scale."
+      }
+    },
+    {
+      "id": "D1-049",
+      "domain": 1,
+      "topic": "AppFlow",
+      "service": "AppFlow",
+      "difficulty": "hard",
+      "question": "An AppFlow flow from Salesforce to S3 fails with an error about exceeding the API request limit. Which remediation best addresses the root cause?",
+      "options": [
+        "Reduce the flow frequency or use bulk API options to lower the number of Salesforce API calls",
+        "Increase the S3 bucket size",
+        "Add more Glue DPUs to the flow",
+        "Enable S3 Transfer Acceleration"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "AppFlow consumes Salesforce API calls on each run; reducing frequency or using bulk transfer options lowers API usage below the limit.",
+      "why_wrong": {
+        "1": "S3 bucket size does not affect Salesforce API limits.",
+        "2": "Glue DPUs are unrelated to AppFlow's consumption of the SaaS API.",
+        "3": "Transfer Acceleration affects S3 upload speed, not Salesforce API limits."
+      }
+    },
+    {
+      "id": "D1-050",
+      "domain": 1,
+      "topic": "Lambda transformations",
+      "service": "Lambda",
+      "difficulty": "easy",
+      "question": "A company uses Kinesis Data Firehose to deliver logs to S3 and needs to enrich each record with a country code derived from the source IP address before delivery. Which approach fits best?",
+      "options": [
+        "Configure a Lambda function as the Firehose data transformation step",
+        "Write a Glue crawler to enrich the data after delivery",
+        "Use DMS to transform the records in flight",
+        "Add an EventBridge rule to enrich the records"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Firehose natively invokes a Lambda function to transform each record before delivering it to the destination.",
+      "why_wrong": {
+        "1": "A crawler discovers schema; it does not transform records before delivery.",
+        "2": "DMS replicates database changes; it is not a Firehose transformation mechanism.",
+        "3": "EventBridge routes events; it does not transform Firehose records in flight."
+      }
+    },
+    {
+      "id": "D1-051",
+      "domain": 1,
+      "topic": "Lambda transformations",
+      "service": "Lambda",
+      "difficulty": "medium",
+      "question": "A Lambda function processes S3 upload events and writes transformed files back to S3. The function occasionally times out on 500 MB files. Which change best addresses this?",
+      "options": [
+        "Increase the function timeout and memory, and process the file in streaming chunks",
+        "Decrease the function memory to 128 MB",
+        "Enable S3 Versioning on the source bucket",
+        "Add more S3 event notifications"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Larger files need more time and memory; streaming the file in chunks avoids loading the whole file into memory at once.",
+      "why_wrong": {
+        "1": "Reducing memory lowers CPU and makes the timeout problem worse.",
+        "2": "S3 Versioning does not affect Lambda execution time.",
+        "3": "More event notifications would invoke the function more often, not fix timeouts."
+      }
+    },
+    {
+      "id": "D1-052",
+      "domain": 1,
+      "topic": "Lambda transformations",
+      "service": "Lambda",
+      "difficulty": "medium",
+      "question": "A data pipeline uses Lambda to transform records from a Kinesis Data Stream. The team notices records are processed out of order when the function scales. What is the most likely cause?",
+      "options": [
+        "Multiple parallel invocations process different batches concurrently, so ordering is not preserved across batches",
+        "The Kinesis stream retention period is too short",
+        "Lambda always processes records in order, so the issue must be in the producer",
+        "The function memory is too low"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Lambda scales by invoking the function concurrently for different shards and batches, so global ordering across batches is not guaranteed.",
+      "why_wrong": {
+        "1": "Retention period affects record availability, not processing order.",
+        "2": "Lambda does not guarantee ordering across concurrent invocations.",
+        "3": "Memory affects performance, not the order in which batches are processed."
+      }
+    },
+    {
+      "id": "D1-053",
+      "domain": 1,
+      "topic": "Lambda transformations",
+      "service": "Lambda",
+      "difficulty": "medium",
+      "question": "A team uses Lambda functions as part of an ingestion pipeline. Which TWO statements about Lambda are correct? Select TWO.",
+      "options": [
+        "Lambda functions can be triggered by S3 events, Kinesis streams, and EventBridge rules",
+        "Lambda functions can run for up to 15 minutes per invocation",
+        "Lambda functions retain local filesystem state permanently between invocations",
+        "Lambda functions can only be written in Python",
+        "Lambda functions can run continuously for 24 hours in a single invocation"
+      ],
+      "correct": [
+        0,
+        1
+      ],
+      "explanation": "Lambda integrates with many event sources and has a maximum timeout of 15 minutes per invocation.",
+      "why_wrong": {
+        "2": "The /tmp filesystem is ephemeral and may be reused but is not permanent storage.",
+        "3": "Lambda supports many runtimes, including Python, Node.js, Java, Go, and .NET.",
+        "4": "A single Lambda invocation cannot run for 24 hours; the maximum timeout is 15 minutes."
+      }
+    },
+    {
+      "id": "D1-054",
+      "domain": 1,
+      "topic": "Lambda transformations",
+      "service": "Lambda",
+      "difficulty": "hard",
+      "question": "A Lambda function transforms incoming JSON records and writes results to DynamoDB. The function is invoked thousands of times per second and DynamoDB throttling errors appear. Which fix best addresses the throttling?",
+      "options": [
+        "Batch writes with exponential backoff and consider increasing DynamoDB provisioned throughput or using on-demand capacity",
+        "Increase the Lambda timeout to 15 minutes",
+        "Enable S3 Transfer Acceleration",
+        "Reduce the Lambda memory to 128 MB"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Batching writes reduces request count and backoff handles bursts, while higher DynamoDB capacity addresses the underlying throughput limit.",
+      "why_wrong": {
+        "1": "A longer timeout does not reduce the write rate to DynamoDB.",
+        "2": "Transfer Acceleration affects S3 uploads, not DynamoDB writes.",
+        "3": "Lower memory reduces CPU and throughput, making the problem worse."
+      }
+    },
+    {
+      "id": "D1-055",
+      "domain": 1,
+      "topic": "Lambda transformations",
+      "service": "Lambda",
+      "difficulty": "easy",
+      "question": "A startup ingests small CSV files uploaded by users to S3 and needs each file validated and converted to Parquet within seconds of upload. The workload is sporadic, with long idle periods. Which compute option is the most cost-effective?",
+      "options": [
+        "AWS Lambda triggered by S3 event notifications",
+        "A continuously running EC2 fleet",
+        "A scheduled Glue job running every 5 minutes",
+        "An EMR cluster running 24/7"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Lambda is serverless and event-driven, so the startup pays only for the invocations triggered by uploads, with no idle cost.",
+      "why_wrong": {
+        "1": "A continuously running EC2 fleet incurs cost during long idle periods.",
+        "2": "A scheduled Glue job adds latency and minimum run costs even when no files arrive.",
+        "3": "A 24/7 EMR cluster is expensive and idle most of the time for sporadic workloads."
+      }
+    },
+    {
+      "id": "D1-056",
+      "domain": 1,
+      "topic": "Lambda transformations",
+      "service": "Lambda",
+      "difficulty": "hard",
+      "question": "A Lambda function is used as a Firehose transformation step. The function returns transformed records but Firehose marks the delivery as failed. Which Lambda return condition most likely causes this?",
+      "options": [
+        "The function returned records with a status other than Ok, Dropped, or ProcessingFailed",
+        "The function ran for more than 15 minutes",
+        "The function used the wrong runtime version",
+        "The function was triggered by an S3 event instead of Firehose"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Firehose expects each transformed record to carry a result status of Ok, Dropped, or ProcessingFailed; any other value causes the delivery to fail.",
+      "why_wrong": {
+        "1": "A 15-minute timeout would produce a Lambda timeout error, not a malformed result status.",
+        "2": "The runtime version does not determine whether Firehose accepts the transformation result.",
+        "3": "If the function were triggered by S3 instead of Firehose, it would not be in the Firehose transformation path at all."
+      }
+    },
+    {
+      "id": "D1-057",
+      "domain": 1,
+      "topic": "Step Functions orchestration",
+      "service": "Step Functions",
+      "difficulty": "easy",
+      "question": "A data pipeline has five dependent steps: extract from an API, validate, transform with Glue, load into Redshift, and send a notification. If any step fails, the pipeline must stop and alert the team. Which service best orchestrates this workflow?",
+      "options": [
+        "AWS Step Functions",
+        "Amazon EventBridge Scheduler alone",
+        "Amazon SQS",
+        "AWS Lambda alone"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Step Functions coordinates multi-step workflows with sequencing, error handling, retries, and branching in a visual state machine.",
+      "why_wrong": {
+        "1": "EventBridge Scheduler triggers tasks on a schedule but does not orchestrate dependent steps with error handling.",
+        "2": "SQS decouples components but does not orchestrate ordered multi-step workflows.",
+        "3": "A single Lambda function would need custom orchestration code for sequencing, retries, and failure handling."
+      }
+    },
+    {
+      "id": "D1-058",
+      "domain": 1,
+      "topic": "Step Functions orchestration",
+      "service": "Step Functions",
+      "difficulty": "medium",
+      "question": "A Step Functions workflow runs a Glue job that takes 45 minutes. The workflow must wait for the job to finish before starting the next step. Which Step Functions integration pattern should be used?",
+      "options": [
+        "Run a Job (.sync) pattern that waits for the Glue job to complete",
+        "Fire-and-forget with the default Request Response pattern",
+        "Use a Wait state of 45 minutes exactly",
+        "Use a Parallel state to run the Glue job"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The .sync integration pattern makes Step Functions wait for the Glue job to complete before continuing to the next state.",
+      "why_wrong": {
+        "1": "Request Response returns immediately without waiting for the job to finish.",
+        "2": "A fixed Wait state is brittle because job durations vary; it does not track actual completion.",
+        "3": "A Parallel state runs branches concurrently; it does not make the workflow wait for an external job."
+      }
+    },
+    {
+      "id": "D1-059",
+      "domain": 1,
+      "topic": "Step Functions orchestration",
+      "service": "Step Functions",
+      "difficulty": "medium",
+      "question": "A Step Functions workflow processes a list of 200 files. Each file must be validated independently, and a failure on one file must not stop the others. Which state type best supports this?",
+      "options": [
+        "Map state with error handling per item",
+        "Choice state",
+        "Wait state",
+        "Task state with a single Lambda invocation"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "A Map state iterates over the list and can process items in parallel with per-item error handling, so one failure does not stop the rest.",
+      "why_wrong": {
+        "1": "A Choice state branches based on a condition; it does not iterate over a list.",
+        "2": "A Wait state pauses execution; it does not iterate or process items.",
+        "3": "A single Task state processes one invocation, not a list of independent items."
+      }
+    },
+    {
+      "id": "D1-060",
+      "domain": 1,
+      "topic": "Step Functions orchestration",
+      "service": "Step Functions",
+      "difficulty": "medium",
+      "question": "A data engineer is designing a Step Functions workflow for a nightly ETL pipeline. Which TWO features of Step Functions are most relevant? Select TWO.",
+      "options": [
+        "Built-in error handling with retries and catchers",
+        "Visual workflow monitoring through the Step Functions console",
+        "Automatic schema inference from S3 data",
+        "Built-in data transformation engine for Spark jobs",
+        "Automatic conversion of JSON to Parquet"
+      ],
+      "correct": [
+        0,
+        1
+      ],
+      "explanation": "Step Functions provides declarative retries and error catching plus a visual console for monitoring workflow executions.",
+      "why_wrong": {
+        "2": "Schema inference is a Glue crawler feature, not a Step Functions feature.",
+        "3": "Step Functions orchestrates services; it does not run Spark transformations itself.",
+        "4": "Format conversion is a Glue or Firehose feature, not a Step Functions feature."
+      }
+    },
+    {
+      "id": "D1-061",
+      "domain": 1,
+      "topic": "Step Functions orchestration",
+      "service": "Step Functions",
+      "difficulty": "hard",
+      "question": "A workflow must process 10,000 small files each night. The team chooses a Standard Step Functions workflow with a Map state in Distributed mode. Why is Distributed mode the right choice here?",
+      "options": [
+        "Distributed Map can process up to 10,000 items in parallel with high concurrency, while Inline mode is limited to lower concurrency",
+        "Distributed Map automatically converts files to Parquet",
+        "Distributed Map is the only mode that supports Lambda tasks",
+        "Distributed Map eliminates the need for IAM roles"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Distributed Map supports up to 10,000 concurrent child executions, making it suitable for large-scale parallel processing of many items.",
+      "why_wrong": {
+        "1": "Map modes do not convert file formats; that is an ETL function.",
+        "2": "Both Inline and Distributed Map modes support Lambda tasks.",
+        "3": "All Step Functions workflows require IAM roles; Distributed mode does not remove that requirement."
+      }
+    },
+    {
+      "id": "D1-062",
+      "domain": 1,
+      "topic": "Step Functions orchestration",
+      "service": "Step Functions",
+      "difficulty": "easy",
+      "question": "A company runs a data pipeline that must execute exactly once per night at 2:00 AM UTC. Which service should trigger the Step Functions workflow on this schedule?",
+      "options": [
+        "Amazon EventBridge Scheduler",
+        "Amazon SQS",
+        "AWS Glue trigger",
+        "Amazon CloudWatch Logs"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "EventBridge Scheduler is the purpose-built service for invoking targets such as Step Functions on a recurring schedule.",
+      "why_wrong": {
+        "1": "SQS is a queue, not a scheduler for time-based invocations.",
+        "2": "A Glue trigger starts Glue jobs, not Step Functions workflows.",
+        "3": "CloudWatch Logs stores log data; it does not schedule workflow executions."
+      }
+    },
+    {
+      "id": "D1-063",
+      "domain": 1,
+      "topic": "MWAA (Managed Workflows for Apache Airflow)",
+      "service": "MWAA",
+      "difficulty": "easy",
+      "question": "A company has a large library of existing Apache Airflow DAGs written in Python that orchestrate data pipelines. They want to run these DAGs on AWS without managing Airflow servers. Which service should they use?",
+      "options": [
+        "Amazon MWAA",
+        "AWS Step Functions",
+        "AWS Glue workflows",
+        "Amazon EventBridge"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Amazon MWAA is a managed Apache Airflow service that runs existing DAGs without requiring the team to operate Airflow infrastructure.",
+      "why_wrong": {
+        "1": "Step Functions uses its own state machine language and cannot run Airflow DAGs directly.",
+        "2": "Glue workflows orchestrate Glue jobs and crawlers, not Airflow DAGs.",
+        "3": "EventBridge routes and schedules events; it does not execute Airflow DAGs."
+      }
+    },
+    {
+      "id": "D1-064",
+      "domain": 1,
+      "topic": "MWAA (Managed Workflows for Apache Airflow)",
+      "service": "MWAA",
+      "difficulty": "medium",
+      "question": "An MWAA environment runs DAGs that trigger Glue jobs and wait for them to complete. The team wants the Airflow workers to scale automatically when many DAGs run at once. Which MWAA feature supports this?",
+      "options": [
+        "Automatic scaling of workers based on the Celery executor queue",
+        "Increasing the scheduler count to 10",
+        "Enabling S3 Versioning on the DAG bucket",
+        "Using the LocalExecutor"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "MWAA with the Celery executor automatically adds workers as queued tasks grow, scaling compute to match DAG demand.",
+      "why_wrong": {
+        "1": "Adding schedulers improves scheduling throughput, not worker execution capacity.",
+        "2": "S3 Versioning affects object storage, not worker scaling.",
+        "3": "The LocalExecutor runs tasks on the scheduler host and does not scale out workers."
+      }
+    },
+    {
+      "id": "D1-065",
+      "domain": 1,
+      "topic": "MWAA (Managed Workflows for Apache Airflow)",
+      "service": "MWAA",
+      "difficulty": "medium",
+      "question": "A team is migrating Airflow DAGs to Amazon MWAA. Which TWO statements about MWAA are true? Select TWO.",
+      "options": [
+        "MWAA stores DAG files in an Amazon S3 bucket",
+        "MWAA is compatible with existing Apache Airflow DAGs and plugins",
+        "MWAA requires the team to patch and manage the Airflow metadata database",
+        "MWAA can only trigger AWS Lambda functions",
+        "MWAA environments run on customer-managed EC2 instances"
+      ],
+      "correct": [
+        0,
+        1
+      ],
+      "explanation": "MWAA stores DAGs in S3 and runs standard Apache Airflow, so existing DAGs and plugins work with minimal changes.",
+      "why_wrong": {
+        "2": "AWS manages the Airflow metadata database in MWAA; customers do not patch it.",
+        "3": "MWAA can orchestrate many services through operators, not only Lambda.",
+        "4": "MWAA is a managed service; AWS provisions the underlying infrastructure."
+      }
+    },
+    {
+      "id": "D1-066",
+      "domain": 1,
+      "topic": "MWAA (Managed Workflows for Apache Airflow)",
+      "service": "MWAA",
+      "difficulty": "hard",
+      "question": "An MWAA DAG fails intermittently with task timeouts when calling an external API. The API occasionally responds slowly, but the data is still valid. Which Airflow feature best handles this transient failure?",
+      "options": [
+        "Configure retries with an exponential backoff delay on the task",
+        "Increase the MWAA environment size to the maximum class",
+        "Disable the DAG and run it manually each day",
+        "Store the DAG files in a different S3 bucket"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Airflow task retries with backoff automatically re-attempt transient failures such as slow API responses without manual intervention.",
+      "why_wrong": {
+        "1": "A larger environment adds compute capacity but does not retry failed API calls.",
+        "2": "Manual runs do not fix transient failures and add operational burden.",
+        "3": "The DAG storage location has no effect on task retry behavior."
+      }
+    },
+    {
+      "id": "D1-067",
+      "domain": 1,
+      "topic": "MWAA (Managed Workflows for Apache Airflow)",
+      "service": "MWAA",
+      "difficulty": "medium",
+      "question": "A data engineer needs to pass a connection string for a PostgreSQL database to an MWAA DAG without hard-coding credentials in the DAG file. What is the recommended approach?",
+      "options": [
+        "Store the credentials in AWS Secrets Manager and reference them through an Airflow connection",
+        "Embed the password in the DAG Python file",
+        "Store the password in the S3 DAG bucket as a text file",
+        "Pass the credentials as DAG run parameters in plain text"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Airflow connections backed by Secrets Manager keep credentials out of DAG code and allow secure, centralized rotation.",
+      "why_wrong": {
+        "1": "Embedding passwords in DAG files exposes credentials to anyone who can read the code.",
+        "2": "A plain text file in S3 is not a secure credential store.",
+        "3": "Passing credentials as plain text parameters exposes them in logs and the UI."
+      }
+    },
+    {
+      "id": "D1-068",
+      "domain": 1,
+      "topic": "EventBridge",
+      "service": "EventBridge",
+      "difficulty": "easy",
+      "question": "A company wants to start a Glue ETL job automatically whenever a new file lands in a specific S3 prefix. Which service can detect the S3 event and trigger the job?",
+      "options": [
+        "Amazon EventBridge",
+        "Amazon SQS",
+        "AWS CloudTrail",
+        "Amazon SNS"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "EventBridge receives S3 event notifications and can route them to targets such as Glue jobs using event rules.",
+      "why_wrong": {
+        "1": "SQS is a queue that can receive notifications but does not route events to targets based on rules.",
+        "2": "CloudTrail records API activity for auditing; it is not an event routing service.",
+        "3": "SNS delivers notifications to subscribers but does not provide rule-based routing to Glue jobs."
+      }
+    },
+    {
+      "id": "D1-069",
+      "domain": 1,
+      "topic": "EventBridge",
+      "service": "EventBridge",
+      "difficulty": "medium",
+      "question": "A data engineer creates an EventBridge rule that matches S3 Object Created events for a bucket and targets a Lambda function. The Lambda function never runs. Which is the most likely cause?",
+      "options": [
+        "The EventBridge rule is disabled or the event pattern does not match the actual event",
+        "The S3 bucket has versioning disabled",
+        "The Lambda function timeout is too short",
+        "The S3 bucket is in a different AWS account"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "A disabled rule never triggers, and an event pattern that does not match the incoming event JSON will silently filter out the event.",
+      "why_wrong": {
+        "1": "S3 Versioning does not affect whether EventBridge receives Object Created events.",
+        "2": "A short timeout would cause the function to fail after starting, not prevent it from running.",
+        "3": "Cross-account buckets can still emit events; the account location alone does not block the rule."
+      }
+    },
+    {
+      "id": "D1-070",
+      "domain": 1,
+      "topic": "EventBridge",
+      "service": "EventBridge",
+      "difficulty": "medium",
+      "question": "A team uses Amazon EventBridge to build an event-driven ingestion pipeline. Which TWO statements about EventBridge are true? Select TWO.",
+      "options": [
+        "EventBridge can route events from AWS services, SaaS applications, and custom applications",
+        "EventBridge rules can filter events using event patterns before invoking targets",
+        "EventBridge stores events durably for 365 days by default",
+        "EventBridge can only target Lambda functions",
+        "EventBridge requires a Kinesis stream as its event source"
+      ],
+      "correct": [
+        0,
+        1
+      ],
+      "explanation": "EventBridge ingests events from AWS services, SaaS partners, and custom applications, and rules filter events with patterns before delivery.",
+      "why_wrong": {
+        "2": "EventBridge does not retain events for 365 days by default; archiving must be configured explicitly.",
+        "3": "EventBridge targets include Lambda, Step Functions, SQS, SNS, Glue, and many other services.",
+        "4": "EventBridge does not require Kinesis; it has its own event buses."
+      }
+    },
+    {
+      "id": "D1-071",
+      "domain": 1,
+      "topic": "EventBridge",
+      "service": "EventBridge",
+      "difficulty": "hard",
+      "question": "An EventBridge rule triggers a Step Functions workflow for each new file in S3. During a bulk upload of 50,000 files, the workflow is throttled. Which approach best handles this burst?",
+      "options": [
+        "Place an SQS queue between EventBridge and the workflow to buffer events and control the invocation rate",
+        "Disable the EventBridge rule during bulk uploads",
+        "Increase the S3 bucket storage capacity",
+        "Change the Step Functions workflow to a Standard workflow"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "An SQS queue buffers the event burst and lets the workflow consume at a controlled rate, absorbing spikes without data loss.",
+      "why_wrong": {
+        "1": "Disabling the rule would drop events for the bulk upload entirely.",
+        "2": "Bucket storage capacity is unrelated to workflow invocation throttling.",
+        "3": "The workflow type does not change the rate at which executions are started."
+      }
+    },
+    {
+      "id": "D1-072",
+      "domain": 1,
+      "topic": "EventBridge",
+      "service": "EventBridge",
+      "difficulty": "easy",
+      "question": "A company wants to receive near-real-time notifications in Slack whenever a Glue job fails. Which combination of services achieves this?",
+      "options": [
+        "EventBridge rule matching Glue job failure events targeting a Lambda function that posts to Slack",
+        "A Glue crawler scheduled every hour",
+        "An S3 Lifecycle rule on the Glue job output bucket",
+        "A CloudWatch dashboard showing Glue metrics"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "EventBridge can match Glue job state change events and invoke a Lambda function that sends the notification to Slack.",
+      "why_wrong": {
+        "1": "A crawler discovers schema; it does not monitor Glue job failures.",
+        "2": "A Lifecycle rule manages object storage classes; it cannot detect job failures.",
+        "3": "A dashboard visualizes metrics but does not send Slack notifications."
+      }
+    },
+    {
+      "id": "D1-073",
+      "domain": 1,
+      "topic": "Streaming vs batch ingestion",
+      "service": "Kinesis",
+      "difficulty": "easy",
+      "question": "A bank needs to process ATM transactions as they happen to detect fraud within seconds. A nightly batch job already loads transactions into the data warehouse. Which ingestion approach should be added for fraud detection?",
+      "options": [
+        "Streaming ingestion with Kinesis Data Streams",
+        "A second nightly batch job",
+        "A weekly full extract from the ATM database",
+        "Manual CSV uploads each morning"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Streaming ingestion processes events within seconds of arrival, which is required for real-time fraud detection.",
+      "why_wrong": {
+        "1": "Another nightly batch job still delays detection by up to a day.",
+        "2": "A weekly extract is far too slow for fraud detection.",
+        "3": "Manual uploads are slow, error-prone, and not real-time."
+      }
+    },
+    {
+      "id": "D1-074",
+      "domain": 1,
+      "topic": "Streaming vs batch ingestion",
+      "service": "Glue",
+      "difficulty": "medium",
+      "question": "A company loads 10 TB of historical sales data once and then receives 50 GB of new sales data daily. Which ingestion design is most cost-effective?",
+      "options": [
+        "A one-time bulk load for the historical data, followed by a daily incremental batch job",
+        "A Kinesis stream running 24/7 for the historical load",
+        "Streaming the 10 TB historical load through Lambda",
+        "Manual uploads of the daily data by analysts"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "A bulk load handles the one-time historical data efficiently, and a daily incremental batch job is cost-effective for predictable daily volumes.",
+      "why_wrong": {
+        "1": "Running a stream 24/7 for a one-time historical load is wasteful and complex.",
+        "2": "Streaming 10 TB through Lambda would be slow and expensive.",
+        "3": "Manual uploads do not scale and introduce errors."
+      }
+    },
+    {
+      "id": "D1-075",
+      "domain": 1,
+      "topic": "Streaming vs batch ingestion",
+      "service": "Kinesis",
+      "difficulty": "medium",
+      "question": "A data engineer is choosing between streaming and batch ingestion for a new pipeline. Which TWO factors favor streaming ingestion? Select TWO.",
+      "options": [
+        "The business needs insights within seconds of data arriving",
+        "The data volume is small and only changes once a week",
+        "The use case requires detecting anomalies as events occur",
+        "The team wants the lowest possible infrastructure cost for a monthly report",
+        "The source system can only export a full file once per day"
+      ],
+      "correct": [
+        0,
+        2
+      ],
+      "explanation": "Sub-second insight needs and real-time anomaly detection both require streaming; batch cannot deliver data fast enough.",
+      "why_wrong": {
+        "1": "Weekly-changing small data is a natural fit for batch ingestion.",
+        "3": "A monthly report favors low-cost batch processing, not streaming.",
+        "4": "A source that only exports daily files constrains the pipeline to batch."
+      }
+    },
+    {
+      "id": "D1-076",
+      "domain": 1,
+      "topic": "Streaming vs batch ingestion",
+      "service": "Glue",
+      "difficulty": "hard",
+      "question": "A pipeline ingests clickstream data in micro-batches every 5 minutes. The analytics team complains that dashboards lag behind real user behavior. Which change best reduces the lag?",
+      "options": [
+        "Switch to streaming ingestion with Kinesis and a streaming ETL job for near-real-time updates",
+        "Increase the micro-batch interval to 60 minutes",
+        "Add more partitions to the S3 output",
+        "Run the batch job on a larger Glue worker type"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Streaming ingestion processes events continuously, eliminating the batch interval delay that causes dashboard lag.",
+      "why_wrong": {
+        "1": "A longer batch interval increases lag rather than reducing it.",
+        "2": "More S3 partitions help query performance, not ingestion latency.",
+        "3": "A larger worker type speeds up each batch run but does not remove the 5-minute wait between runs."
+      }
+    },
+    {
+      "id": "D1-077",
+      "domain": 1,
+      "topic": "Streaming vs batch ingestion",
+      "service": "S3",
+      "difficulty": "medium",
+      "question": "A research team receives sensor data in bursts: 1 GB per hour during the day and almost nothing at night. Which ingestion approach best matches this variable pattern?",
+      "options": [
+        "Event-driven ingestion where each upload triggers processing, so cost scales with actual data volume",
+        "A fixed 24/7 streaming cluster sized for peak load",
+        "A nightly batch job that reprocesses the entire dataset",
+        "A dedicated Kafka cluster with three brokers running constantly"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Event-driven ingestion scales with actual volume, so the team pays for processing only when data arrives.",
+      "why_wrong": {
+        "1": "A 24/7 streaming cluster sized for peak load wastes money during idle night hours.",
+        "2": "Reprocessing the entire dataset nightly is wasteful and slow.",
+        "3": "A constantly running Kafka cluster incurs fixed cost regardless of the bursty pattern."
+      }
+    },
+    {
+      "id": "D1-078",
+      "domain": 1,
+      "topic": "Schema evolution",
+      "service": "Glue",
+      "difficulty": "easy",
+      "question": "A producer adds a new optional field to the JSON events it sends to a data lake. Downstream Athena queries must keep working without manual intervention. Which approach best handles this schema change?",
+      "options": [
+        "Use a Glue crawler configured to update the table schema when new columns appear",
+        "Delete and recreate the Athena tables every day",
+        "Reject all events that contain the new field",
+        "Store the events as plain text with no schema"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "A crawler with schema update enabled adds new columns to the catalog table automatically, so existing queries keep working.",
+      "why_wrong": {
+        "1": "Recreating tables daily is manual, error-prone, and disrupts downstream users.",
+        "2": "Rejecting new fields loses data and breaks the producer contract.",
+        "3": "Plain text with no schema makes the data hard to query and does not solve evolution."
+      }
+    },
+    {
+      "id": "D1-079",
+      "domain": 1,
+      "topic": "Schema evolution",
+      "service": "Glue",
+      "difficulty": "medium",
+      "question": "A team uses the AWS Glue Schema Registry with Avro schemas for a Kafka-based pipeline. A producer wants to add a new field with a default value. Which compatibility mode allows consumers using the old schema to keep reading the new data?",
+      "options": [
+        "Backward compatibility",
+        "Forward compatibility only with a full rewrite",
+        "No compatibility checking at all",
+        "Transitive full compatibility with required fields"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Backward compatibility ensures new schemas can be read by consumers using the previous schema, which works when the new field has a default value.",
+      "why_wrong": {
+        "1": "Forward compatibility concerns old data read by new consumers, not new data read by old consumers.",
+        "2": "Disabling compatibility checks removes the safety guard and risks breaking consumers.",
+        "3": "Adding a required field without a default breaks backward compatibility."
+      }
+    },
+    {
+      "id": "D1-080",
+      "domain": 1,
+      "topic": "Schema evolution",
+      "service": "Glue",
+      "difficulty": "medium",
+      "question": "A data engineer is planning for schema evolution in a streaming pipeline. Which practice best helps downstream consumers handle schema changes safely?",
+      "options": [
+        "Use a schema registry to version schemas and enforce compatibility rules",
+        "Rename fields freely in every producer release",
+        "Store all data as untyped CSV strings with no schema",
+        "Delete old schema versions as soon as a new version is published"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "A schema registry versions schemas and enforces compatibility checks, so breaking changes are caught before they reach consumers.",
+      "why_wrong": {
+        "1": "Renaming fields breaks consumers that expect the old field names.",
+        "2": "Untyped CSV strings remove all schema safety and make evolution harder to manage.",
+        "3": "Deleting old schema versions prevents older consumers from validating the data they still read."
+      }
+    },
+    {
+      "id": "D1-081",
+      "domain": 1,
+      "topic": "Schema evolution",
+      "service": "Glue",
+      "difficulty": "hard",
+      "question": "A Glue ETL job reads Parquet files that were written with an older schema missing a column the job now expects. The job fails with a column-not-found error. What is the best fix?",
+      "options": [
+        "Update the job to handle the missing column with a default value or use schema merging across files",
+        "Delete the old Parquet files from S3",
+        "Disable the Glue Data Catalog",
+        "Convert all files back to JSON"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Handling the missing column with a default or enabling schema merging lets the job process both old and new files without data loss.",
+      "why_wrong": {
+        "1": "Deleting old files destroys historical data.",
+        "2": "Disabling the catalog does not resolve the missing column in the data itself.",
+        "3": "Converting to JSON loses the benefits of Parquet and does not add the missing column."
+      }
+    },
+    {
+      "id": "D1-082",
+      "domain": 1,
+      "topic": "Schema evolution",
+      "service": "Glue",
+      "difficulty": "medium",
+      "question": "A company stores events in Apache Avro format. A producer changes the type of an existing field from integer to string. What is the likely impact on consumers?",
+      "options": [
+        "Consumers may fail to deserialize records because changing a field type breaks schema compatibility",
+        "Consumers automatically convert the type with no impact",
+        "The schema registry silently rewrites the old data to the new type",
+        "The change only affects the producer and never the consumers"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Changing a field's type is a breaking schema change; consumers expecting an integer will fail to read string values.",
+      "why_wrong": {
+        "1": "Avro does not automatically convert field types between incompatible schemas.",
+        "2": "The schema registry validates schemas; it does not rewrite stored data.",
+        "3": "Consumers read the same data, so a breaking type change affects them directly."
+      }
+    },
+    {
+      "id": "D1-083",
+      "domain": 1,
+      "topic": "Idempotency and reprocessing failed data",
+      "service": "Lambda",
+      "difficulty": "easy",
+      "question": "A Lambda function writes order records to DynamoDB. If the function is retried after a timeout, the same order could be written twice. Which design makes the function idempotent?",
+      "options": [
+        "Use the order ID as the DynamoDB key with a conditional write that fails if the item already exists",
+        "Increase the Lambda timeout to 15 minutes",
+        "Write the records to S3 instead of DynamoDB",
+        "Disable Lambda retries"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "A conditional write keyed by order ID ensures a retry cannot create a duplicate record, making the operation idempotent.",
+      "why_wrong": {
+        "1": "A longer timeout does not prevent duplicate writes on retry.",
+        "2": "Switching storage does not by itself make writes idempotent.",
+        "3": "Disabling retries reduces reliability and does not make the write idempotent."
+      }
+    },
+    {
+      "id": "D1-084",
+      "domain": 1,
+      "topic": "Idempotency and reprocessing failed data",
+      "service": "Glue",
+      "difficulty": "medium",
+      "question": "A Glue ETL job fails halfway through writing output files to S3. The team reruns the job. What is the best way to ensure the rerun does not create duplicate or partial output?",
+      "options": [
+        "Write output to a staging prefix and move it to the final prefix only after the job succeeds",
+        "Write directly to the final prefix and delete duplicates manually",
+        "Disable job bookmarks before rerunning",
+        "Run the job with fewer DPUs"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "A staging prefix with an atomic move on success ensures failed runs leave no partial data in the final location and reruns are clean.",
+      "why_wrong": {
+        "1": "Writing directly to the final prefix leaves partial files that must be cleaned up by hand.",
+        "2": "Disabling bookmarks causes the job to reprocess old data, increasing duplication risk.",
+        "3": "Fewer DPUs slow the job down and do not address partial output."
+      }
+    },
+    {
+      "id": "D1-085",
+      "domain": 1,
+      "topic": "Idempotency and reprocessing failed data",
+      "service": "Kinesis",
+      "difficulty": "medium",
+      "question": "A Kinesis Data Firehose delivery stream writes records to S3. Some records fail transformation in Lambda and are sent to an S3 error prefix. How should the team reprocess these failed records?",
+      "options": [
+        "Fix the transformation logic, then replay the error-prefix files through the pipeline",
+        "Delete the error files and ignore the failed records",
+        "Increase the Firehose buffer size",
+        "Recreate the delivery stream"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Firehose preserves failed records in the error output prefix so they can be fixed and replayed instead of being lost.",
+      "why_wrong": {
+        "1": "Deleting error files loses data permanently.",
+        "2": "Buffer size controls delivery batching, not how failed records are recovered.",
+        "3": "Recreating the delivery stream does not recover the failed records."
+      }
+    },
+    {
+      "id": "D1-086",
+      "domain": 1,
+      "topic": "Idempotency and reprocessing failed data",
+      "service": "Step Functions",
+      "difficulty": "hard",
+      "question": "A Step Functions workflow processes files from S3. If a file fails validation, it must be moved to an error prefix and the workflow must continue with the remaining files. Which design achieves this?",
+      "options": [
+        "Use a Map state with a Catch block that routes failed items to an error-handling branch",
+        "Stop the entire workflow on the first failure",
+        "Use a Wait state before each file",
+        "Process all files in a single Lambda invocation with no error handling"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "A Map state with per-item Catch handling isolates failures, routes bad files to an error prefix, and lets the rest continue.",
+      "why_wrong": {
+        "1": "Stopping on the first failure blocks all remaining files.",
+        "2": "A Wait state only pauses execution; it does not handle validation failures.",
+        "3": "A single invocation with no error handling fails entirely on the first bad file."
+      }
+    },
+    {
+      "id": "D1-087",
+      "domain": 1,
+      "topic": "Idempotency and reprocessing failed data",
+      "service": "S3",
+      "difficulty": "medium",
+      "question": "A data lake ingestion job writes daily output to s3://datalake/orders/dt=2026-12-01/. If the job is rerun for the same date, what partitioning practice prevents duplicate data from accumulating?",
+      "options": [
+        "Overwrite the entire date partition on rerun so the output is replaced rather than appended",
+        "Write rerun output to a new random prefix each time",
+        "Append rerun output to the same partition without changes",
+        "Disable S3 Versioning on the bucket"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Overwriting the partition on rerun makes the load idempotent: the final state reflects exactly one run for that date.",
+      "why_wrong": {
+        "1": "A random prefix each rerun leaves multiple copies of the same date's data in the lake.",
+        "2": "Appending without changes duplicates every record in the partition.",
+        "3": "Versioning settings do not control whether reruns append or replace data."
+      }
+    },
+    {
+      "id": "D1-088",
+      "domain": 1,
+      "topic": "Partitioning data on ingest",
+      "service": "S3",
+      "difficulty": "easy",
+      "question": "A data lake stores 5 years of clickstream data in S3. Analysts almost always query a single day of data. Which partitioning strategy best improves query performance and reduces cost?",
+      "options": [
+        "Partition by year, month, and day (dt=YYYY-MM-DD)",
+        "Store all data in a single prefix with no partitions",
+        "Partition by user ID only",
+        "Partition by file size"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Date partitioning lets Athena and other engines prune all but the queried day, scanning far less data.",
+      "why_wrong": {
+        "1": "A single prefix forces every query to scan all 5 years of data.",
+        "2": "Partitioning by user ID does not help queries that filter by date.",
+        "3": "File size is not a query filter and provides no partition pruning benefit."
+      }
+    },
+    {
+      "id": "D1-089",
+      "domain": 1,
+      "topic": "Partitioning data on ingest",
+      "service": "Firehose",
+      "difficulty": "medium",
+      "question": "A Kinesis Data Firehose stream delivers 100 GB of log data per day to S3. The analytics team queries by date and by application name. Which Firehose feature organizes the S3 output for efficient querying?",
+      "options": [
+        "Dynamic partitioning using JQ expressions on record fields",
+        "Increasing the Firehose buffer interval to 900 seconds",
+        "Enabling S3 Transfer Acceleration",
+        "Using a single shard Kinesis stream"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Dynamic partitioning lets Firehose route records into S3 prefixes based on record fields such as date and application name.",
+      "why_wrong": {
+        "1": "Buffer interval controls delivery timing, not the S3 prefix layout.",
+        "2": "Transfer Acceleration affects upload speed, not partitioning.",
+        "3": "Shard count affects stream throughput, not Firehose S3 partitioning."
+      }
+    },
+    {
+      "id": "D1-090",
+      "domain": 1,
+      "topic": "Partitioning data on ingest",
+      "service": "S3",
+      "difficulty": "hard",
+      "question": "A table is partitioned by country, and one country accounts for 90 percent of the data while the other 49 countries share the remaining 10 percent. Queries filtering on the small countries are fast, but queries on the large country are slow. What is the best remediation?",
+      "options": [
+        "Add a sub-partition such as date or region within the large country partition",
+        "Remove all partitions from the table",
+        "Partition by file size instead of country",
+        "Increase the number of Glue crawlers"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Sub-partitioning the skewed country by date or region breaks the huge partition into prunable pieces and speeds up queries on it.",
+      "why_wrong": {
+        "1": "Removing partitions forces full table scans and makes all queries slower.",
+        "2": "File size is not a meaningful query filter for partition pruning.",
+        "3": "Crawlers discover schema; they do not fix partition skew."
+      }
+    },
+    {
+      "id": "D1-091",
+      "domain": 1,
+      "topic": "Partitioning data on ingest",
+      "service": "Glue",
+      "difficulty": "medium",
+      "question": "A Glue ETL job writes 50,000 tiny files per day into a date-partitioned S3 table. Athena queries on the table are getting slower. What should the engineer do during ingestion?",
+      "options": [
+        "Compact small files into fewer, larger files within each partition",
+        "Create more partitions per day",
+        "Enable S3 Versioning",
+        "Increase the Athena query timeout"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Compaction reduces the number of files Athena must open, which directly improves query performance on partitioned tables.",
+      "why_wrong": {
+        "1": "More partitions would increase the file count problem rather than fix it.",
+        "2": "S3 Versioning does not affect query performance.",
+        "3": "A longer query timeout does not make slow queries faster."
+      }
+    },
+    {
+      "id": "D1-092",
+      "domain": 1,
+      "topic": "Near-real-time with Managed Service for Apache Flink",
+      "service": "Kinesis",
+      "difficulty": "easy",
+      "question": "A fraud team needs to run SQL queries over a live stream of payment events, flagging suspicious patterns within seconds. Which AWS service lets them run SQL directly against the stream?",
+      "options": [
+        "Amazon Managed Service for Apache Flink",
+        "Amazon Athena",
+        "AWS Glue batch jobs",
+        "Amazon Redshift"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Managed Service for Apache Flink supports Flink SQL for continuous queries over streaming data with low latency.",
+      "why_wrong": {
+        "1": "Athena queries data at rest in S3; it does not run continuous SQL over live streams.",
+        "2": "Glue batch jobs process data in batches, not continuously within seconds.",
+        "3": "Redshift is a data warehouse for batch analytics, not a streaming SQL engine."
+      }
+    },
+    {
+      "id": "D1-093",
+      "domain": 1,
+      "topic": "Near-real-time with Managed Service for Apache Flink",
+      "service": "Kinesis",
+      "difficulty": "medium",
+      "question": "A Managed Service for Apache Flink application aggregates ride requests in 1-minute tumbling windows. After a deployment, the application reprocesses the last hour of data and emits duplicate aggregates. Which Flink feature would prevent the duplicates on restart?",
+      "options": [
+        "Enabling checkpointing with exactly-once semantics for supported sinks",
+        "Increasing the window size to 10 minutes",
+        "Disabling checkpointing entirely",
+        "Reducing the parallelism to 1"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Flink checkpointing with exactly-once semantics lets the application recover consistently and avoid duplicate output to supported sinks.",
+      "why_wrong": {
+        "1": "A larger window changes aggregation granularity but does not prevent duplicate emission on restart.",
+        "2": "Disabling checkpointing removes recovery state and makes duplicates more likely.",
+        "3": "Lower parallelism reduces throughput and does not guarantee exactly-once output."
+      }
+    },
+    {
+      "id": "D1-094",
+      "domain": 1,
+      "topic": "Near-real-time with Managed Service for Apache Flink",
+      "service": "Kinesis",
+      "difficulty": "hard",
+      "question": "A Flink application joins a fast event stream with a slow-changing reference table stored in DynamoDB. The join results are incorrect when reference data changes. Which Flink pattern best handles this?",
+      "options": [
+        "Use a temporal table join so each event joins against the reference data as of the event time",
+        "Increase the checkpoint interval",
+        "Use a regular join that buffers the entire stream",
+        "Disable event-time processing and use processing time only"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "A temporal table join versions the reference data by time, so each event matches the reference values that were valid at its event time.",
+      "why_wrong": {
+        "1": "Checkpoint interval affects fault tolerance, not join correctness against changing reference data.",
+        "2": "A regular join buffering the whole stream is unbounded and incorrect for streaming data.",
+        "3": "Processing time ignores event timestamps, which makes the join results depend on arrival order rather than correctness."
+      }
+    },
+    {
+      "id": "D1-095",
+      "domain": 1,
+      "topic": "Near-real-time with Managed Service for Apache Flink",
+      "service": "Kinesis",
+      "difficulty": "medium",
+      "question": "A company compares Managed Service for Apache Flink with a Lambda-based stream processor for a stateful sessionization workload that tracks user sessions over 30 minutes. Why is Flink the better fit?",
+      "options": [
+        "Flink provides managed stateful stream processing with windows and state that Lambda functions lack natively",
+        "Lambda cannot read from Kinesis Data Streams",
+        "Flink is cheaper for all workloads regardless of volume",
+        "Lambda cannot run SQL queries"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Flink is built for stateful streaming with windows, timers, and managed state, while Lambda is stateless and per-invocation.",
+      "why_wrong": {
+        "1": "Lambda can read from Kinesis Data Streams as an event source.",
+        "2": "Flink is not always cheaper; cost depends on throughput and workload shape.",
+        "3": "Lambda can execute SQL through libraries or services, but that is not the deciding factor for stateful sessionization."
+      }
+    },
+    {
+      "id": "D1-096",
+      "domain": 1,
+      "topic": "Throughput and latency trade-offs",
+      "service": "Kinesis",
+      "difficulty": "medium",
+      "question": "A Kinesis Data Streams consumer uses GetRecords and notices high latency between a record being written and being processed. The producer batches records efficiently. Which consumer-side change most directly reduces this latency?",
+      "options": [
+        "Use enhanced fan-out so the consumer gets a dedicated 2 MB per second read throughput per shard",
+        "Increase the stream retention period to 365 days",
+        "Add more shards to the stream",
+        "Reduce the producer batch size"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Enhanced fan-out gives each consumer dedicated read throughput per shard, removing contention with other consumers that causes polling delays.",
+      "why_wrong": {
+        "1": "Retention period controls storage duration, not consumer read latency.",
+        "2": "More shards increase write throughput but do not fix read contention between consumers.",
+        "3": "The producer already batches efficiently; smaller batches would increase overhead."
+      }
+    },
+    {
+      "id": "D1-097",
+      "domain": 1,
+      "topic": "Throughput and latency trade-offs",
+      "service": "Firehose",
+      "difficulty": "medium",
+      "question": "A Firehose delivery stream is configured with a 5 MB buffer size and a 300-second buffer interval. During low-traffic nights, data takes up to 5 minutes to appear in S3. Which change reduces this latency without increasing cost significantly?",
+      "options": [
+        "Lower the buffer interval so smaller batches flush sooner",
+        "Increase the buffer size to 128 MB",
+        "Add more Firehose delivery streams",
+        "Enable S3 Transfer Acceleration"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Lowering the buffer interval makes Firehose flush batches sooner during low-traffic periods, reducing end-to-end latency.",
+      "why_wrong": {
+        "1": "A larger buffer size would delay delivery further during low traffic.",
+        "2": "More delivery streams do not change the buffer timing of each stream.",
+        "3": "Transfer Acceleration affects network upload speed, not Firehose buffering behavior."
+      }
+    },
+    {
+      "id": "D1-098",
+      "domain": 1,
+      "topic": "Throughput and latency trade-offs",
+      "service": "MSK",
+      "difficulty": "hard",
+      "question": "An MSK producer sends messages with acks=all and observes high produce latency. The team can tolerate the loss of a message in a rare broker failure but needs lower latency. Which producer change best trades durability for latency?",
+      "options": [
+        "Change acks to 1 so the producer waits only for the leader acknowledgement",
+        "Increase the replication factor to 5",
+        "Decrease the batch size to a single record",
+        "Enable tiered storage on the cluster"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "With acks=1 the producer waits only for the leader to acknowledge, which lowers latency while accepting a small durability risk.",
+      "why_wrong": {
+        "1": "A higher replication factor increases the number of replicas that must acknowledge, raising latency.",
+        "2": "Smaller batches increase request overhead and can raise latency.",
+        "3": "Tiered storage affects storage cost, not produce acknowledgement latency."
+      }
+    },
+    {
+      "id": "D1-099",
+      "domain": 1,
+      "topic": "Ordering guarantees",
+      "service": "Kinesis",
+      "difficulty": "medium",
+      "question": "An e-commerce company streams order events to Kinesis Data Streams. All events for the same order must be processed in the exact sequence they occurred. How should the producer key the records?",
+      "options": [
+        "Use the order ID as the partition key so all events for one order go to the same shard",
+        "Use a random partition key for each event",
+        "Use the event timestamp as the partition key",
+        "Use no partition key and let Kinesis assign shards randomly"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Kinesis guarantees ordering only within a shard, and records with the same partition key go to the same shard, preserving per-order sequence.",
+      "why_wrong": {
+        "1": "A random key spreads one order's events across shards, breaking ordering.",
+        "2": "Timestamps differ per event, so events for one order would land on different shards.",
+        "3": "Without a partition key, records are distributed randomly and ordering is not preserved."
+      }
+    },
+    {
+      "id": "D1-100",
+      "domain": 1,
+      "topic": "Ordering guarantees",
+      "service": "MSK",
+      "difficulty": "medium",
+      "question": "A Kafka consumer group processes messages from a topic with 12 partitions. The team requires strict global ordering of all messages across the topic. Which design achieves this?",
+      "options": [
+        "Use a single partition for the topic, accepting lower throughput",
+        "Use 12 partitions and 12 consumers in the group",
+        "Use a random key for each message",
+        "Increase the consumer group size to 24"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Kafka guarantees ordering only within a partition, so strict global ordering requires a single partition.",
+      "why_wrong": {
+        "1": "Multiple partitions process messages in parallel, so global order across partitions is not guaranteed.",
+        "2": "A random key distributes messages across partitions, breaking global order.",
+        "3": "More consumers increase parallelism but cannot restore global ordering across partitions."
+      }
+    },
+    {
+      "id": "D1-101",
+      "domain": 1,
+      "topic": "Exactly-once vs at-least-once",
+      "service": "Kinesis",
+      "difficulty": "medium",
+      "question": "A payments company processes transactions from Kinesis Data Streams. A duplicate charge would be a serious defect, but a delayed charge is acceptable. Which combination best achieves correct processing?",
+      "options": [
+        "Design the consumer to be idempotent using a transaction ID deduplication check, since Kinesis delivers at-least-once",
+        "Rely on Kinesis exactly-once delivery to prevent duplicates",
+        "Use Firehose instead of Data Streams to get exactly-once delivery",
+        "Disable consumer retries to avoid duplicates"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Kinesis provides at-least-once delivery, so the consumer must deduplicate by transaction ID to make processing effectively exactly-once.",
+      "why_wrong": {
+        "1": "Kinesis Data Streams does not guarantee exactly-once delivery.",
+        "2": "Firehose also delivers at-least-once; it does not provide an exactly-once guarantee.",
+        "3": "Disabling retries risks losing transactions entirely and does not fix duplicate delivery."
+      }
+    },
+    {
+      "id": "D1-102",
+      "domain": 1,
+      "topic": "Exactly-once vs at-least-once",
+      "service": "MSK",
+      "difficulty": "hard",
+      "question": "A Kafka producer must ensure each message is written exactly once to a topic even if the producer retries after a network error. Which Kafka producer feature provides this?",
+      "options": [
+        "Idempotent producer with enable.idempotence=true and a producer ID",
+        "Setting acks=0",
+        "Using a random key for each message",
+        "Increasing the producer batch size"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "An idempotent producer assigns sequence numbers per producer ID, allowing the broker to deduplicate retries of the same message.",
+      "why_wrong": {
+        "1": "With acks=0 the producer does not wait for acknowledgement, which increases the risk of loss and duplicates.",
+        "2": "A random key affects partitioning, not producer deduplication.",
+        "3": "Batch size affects throughput, not exactly-once semantics."
+      }
+    }
+  ]
+}

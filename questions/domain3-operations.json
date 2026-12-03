@@ -1,0 +1,1545 @@
+{
+  "domain": 3,
+  "domain_name": "Data Operations and Support",
+  "weight": 22,
+  "questions": [
+    {
+      "id": "D3-001",
+      "domain": 3,
+      "topic": "CloudWatch alarms for Glue jobs",
+      "service": "CloudWatch",
+      "difficulty": "easy",
+      "question": "A data engineering team runs a nightly AWS Glue ETL job that loads sales data into Amazon S3. The team wants an email within minutes whenever the job fails, without writing custom polling code. Which solution meets this requirement with the least operational effort?",
+      "options": [
+        "Create an Amazon EventBridge rule that matches the Glue Job Run State Change event with state FAILED and sends the event to an Amazon SNS topic subscribed to the team's email addresses.",
+        "Create a CloudWatch alarm on the Glue job's average duration metric and set the threshold to 60 minutes.",
+        "Schedule an AWS Lambda function to call the Glue GetJobRuns API every hour and send an email if a failure is found.",
+        "Build an Amazon QuickSight dashboard that shows Glue job run history and ask the team to check it each morning."
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "EventBridge natively emits a Glue Job Run State Change event when a job run fails, so a rule matching FAILED can notify SNS immediately with no polling code.",
+      "why_wrong": {
+        "1": "Duration alone does not indicate failure; a job can fail quickly or run long and still succeed.",
+        "2": "Hourly polling adds latency of up to an hour and requires maintaining custom Lambda code.",
+        "3": "A dashboard requires manual checking and provides no proactive alert when a failure occurs."
+      }
+    },
+    {
+      "id": "D3-002",
+      "domain": 3,
+      "topic": "Glue Data Quality rulesets",
+      "service": "Glue",
+      "difficulty": "medium",
+      "question": "A retail company uses AWS Glue Data Quality to validate a daily customer table. The team must ensure the customer_id column has no null values and no duplicate values. Which Data Quality Definition Language (DQDL) ruleset enforces both requirements?",
+      "options": [
+        "IsComplete \"customer_id\" and IsUnique \"customer_id\"",
+        "IsComplete \"customer_id\" and RowCount > 0",
+        "ColumnExists \"customer_id\" and IsUnique \"customer_id\"",
+        "IsComplete \"customer_id\" and ColumnDataType \"customer_id\" = \"String\""
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "IsComplete checks for null values and IsUnique checks for duplicate values, so together they enforce both requirements on customer_id.",
+      "why_wrong": {
+        "1": "RowCount > 0 only checks that the table is not empty; it does not check for duplicates.",
+        "2": "ColumnExists only verifies the column is present; it does not check for nulls.",
+        "3": "ColumnDataType checks the data type, not uniqueness."
+      }
+    },
+    {
+      "id": "D3-003",
+      "domain": 3,
+      "topic": "Glue job bookmarks",
+      "service": "Glue",
+      "difficulty": "medium",
+      "question": "A company runs an AWS Glue job every hour that reads new JSON files from an S3 prefix. The job has job bookmarks enabled, but it reprocesses all files on every run, increasing cost and runtime. The job reads the files with a DynamicFrame created from an S3 path. What is the most likely cause?",
+      "options": [
+        "The job uses a custom script that lists S3 objects itself instead of letting Glue track processed files through the bookmark, or the bookmark state was reset.",
+        "The job bookmark feature only works for JDBC sources, not for Amazon S3 sources.",
+        "The S3 bucket does not have versioning enabled, so Glue cannot track which files were processed.",
+        "The job is using Glue version 2.0, which does not support job bookmarks."
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Job bookmarks track state only when Glue manages the source read; custom S3 listing bypasses that tracking, and a reset bookmark also causes full reprocessing.",
+      "why_wrong": {
+        "1": "Job bookmarks do support Amazon S3 sources when Glue manages the read.",
+        "2": "S3 versioning is not required for Glue job bookmarks to work.",
+        "3": "Job bookmarks are supported in Glue 2.0 and later versions."
+      }
+    },
+    {
+      "id": "D3-004",
+      "domain": 3,
+      "topic": "Athena cost optimization",
+      "service": "Athena",
+      "difficulty": "medium",
+      "question": "A media company runs Amazon Athena queries against 500 GB of daily web logs stored in Amazon S3 as CSV files. Queries almost always filter on event_date. Monthly Athena costs are very high. Which change will MOST reduce the amount of data scanned per query?",
+      "options": [
+        "Partition the data in S3 by event_date and convert the files to Parquet format.",
+        "Increase the Athena workgroup's per-query data limit.",
+        "Store the logs in a single large CSV file per month instead of many small files.",
+        "Run the queries from Amazon QuickSight instead of the Athena console."
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Partitioning by event_date lets Athena prune partitions, and Parquet is columnar, so only the needed columns and partitions are scanned.",
+      "why_wrong": {
+        "1": "A per-query data limit caps usage but does not reduce how much data a query scans.",
+        "2": "One large file prevents partition pruning and keeps full scans.",
+        "3": "QuickSight still runs Athena queries underneath, so the scanned data does not change."
+      }
+    },
+    {
+      "id": "D3-005",
+      "domain": 3,
+      "topic": "Monitoring Step Functions failures",
+      "service": "Step Functions",
+      "difficulty": "medium",
+      "question": "A logistics company orchestrates its nightly ETL pipeline with AWS Step Functions. The operations team wants to be alerted promptly when an execution fails and to be able to review the failure details afterward. Select TWO actions that together meet these requirements.",
+      "options": [
+        "Create a CloudWatch alarm on the Step Functions ExecutionsFailed metric.",
+        "Create an Amazon EventBridge rule that matches Step Functions Execution Status Change events with status FAILED and sends a notification to Amazon SNS.",
+        "Enable AWS CloudTrail data events for Step Functions.",
+        "Increase the Step Functions execution timeout to 24 hours.",
+        "Store the state machine definition in an S3 bucket."
+      ],
+      "correct": [
+        0,
+        1
+      ],
+      "explanation": "ExecutionsFailed is a CloudWatch metric that can trigger an alarm, and EventBridge emits an execution status change event on failure that can notify SNS with the execution details.",
+      "why_wrong": {
+        "2": "CloudTrail records API calls, not execution failure alerts, and does not proactively notify the team.",
+        "3": "A longer timeout delays failure detection instead of alerting on failures.",
+        "4": "Storing the definition in S3 does not monitor executions or send alerts."
+      }
+    },
+    {
+      "id": "D3-006",
+      "domain": 3,
+      "topic": "CloudWatch Logs for Glue troubleshooting",
+      "service": "CloudWatch",
+      "difficulty": "easy",
+      "question": "A Glue ETL job fails with an out-of-memory error. A data engineer wants to find the exact error message and the stage at which the job failed. Where should the engineer look first?",
+      "options": [
+        "The CloudWatch Logs log group for the Glue job, which contains the driver and executor logs.",
+        "The Amazon S3 access logs for the source bucket.",
+        "The AWS Glue Data Catalog table properties.",
+        "The Amazon Athena query history for the target table."
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Glue writes driver and executor logs, including stack traces and out-of-memory errors, to CloudWatch Logs.",
+      "why_wrong": {
+        "1": "S3 access logs record object access, not Spark job errors.",
+        "2": "Data Catalog table properties describe schema, not job execution errors.",
+        "3": "Athena query history covers Athena queries, not Glue job runs."
+      }
+    },
+    {
+      "id": "D3-007",
+      "domain": 3,
+      "topic": "Deequ data-quality checks",
+      "service": "Glue",
+      "difficulty": "medium",
+      "question": "A financial services company wants to add programmatic data-quality checks to a Spark job, verifying that a transaction_amount column is always greater than zero and that the dataset has at least 10,000 rows. The checks must run inside the Spark job itself. Which library is designed for this purpose?",
+      "options": [
+        "Deequ, an open-source library built on Apache Spark for defining data-quality constraints and verification suites.",
+        "AWS Glue DataBrew, which is a visual data preparation tool for business users.",
+        "Amazon Athena, which runs SQL queries against data in S3.",
+        "AWS Lake Formation, which manages data access permissions."
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Deequ is a Spark-based library for defining and running data-quality checks such as completeness, uniqueness, and range constraints inside a Spark job.",
+      "why_wrong": {
+        "1": "DataBrew is a visual preparation tool, not a library embedded in Spark jobs.",
+        "2": "Athena runs ad-hoc SQL queries; it is not a Spark data-quality library.",
+        "3": "Lake Formation governs access control, not data-quality verification."
+      }
+    },
+    {
+      "id": "D3-008",
+      "domain": 3,
+      "topic": "Troubleshooting failed Glue jobs",
+      "service": "Glue",
+      "difficulty": "hard",
+      "question": "An AWS Glue job that previously succeeded now fails after 10 minutes with the error 'AnalysisException: Path does not exist'. The job reads from s3://sales-data/raw/. No code changes were made. What is the MOST likely cause?",
+      "options": [
+        "The upstream process has not delivered the expected files yet, or the S3 prefix is empty or was renamed.",
+        "The Glue job's IAM role lost the glue:StartJobRun permission.",
+        "The Glue Data Catalog database was deleted.",
+        "The job's CloudWatch Logs retention period expired."
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "AnalysisException: Path does not exist means Spark could not find the input path, which happens when upstream files are missing, delayed, or the prefix changed.",
+      "why_wrong": {
+        "1": "A missing StartJobRun permission would prevent the job from starting at all, not fail after 10 minutes with a path error.",
+        "2": "A deleted catalog database would cause a table-not-found error, not a path error for an S3 read.",
+        "3": "Log retention affects old logs, not whether the input path exists."
+      }
+    },
+    {
+      "id": "D3-009",
+      "domain": 3,
+      "topic": "Redshift WLM performance tuning",
+      "service": "Redshift",
+      "difficulty": "hard",
+      "question": "A data warehouse team runs long-running ETL loads and short interactive queries on the same Amazon Redshift cluster. Interactive queries frequently queue behind the ETL loads. Which workload management (WLM) change will give interactive queries faster access to resources?",
+      "options": [
+        "Create a separate WLM queue for interactive queries with a higher priority and dedicated memory, and route those queries to it using a query group.",
+        "Increase the cluster's node count and keep a single WLM queue for all queries.",
+        "Enable Redshift Spectrum for all queries.",
+        "Set the ETL queries to run with query priority set to LOWEST."
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "A dedicated high-priority WLM queue with its own memory lets short interactive queries run without waiting behind long ETL queries in the same queue.",
+      "why_wrong": {
+        "1": "More nodes help overall capacity but do not isolate interactive queries from ETL queueing in a single queue.",
+        "2": "Redshift Spectrum queries external S3 data and does not manage queue priority.",
+        "3": "Setting ETL priority to LOWEST alone does not guarantee interactive queries get dedicated memory or a separate queue."
+      }
+    },
+    {
+      "id": "D3-010",
+      "domain": 3,
+      "topic": "Automating tasks with EventBridge and Lambda",
+      "service": "Lambda",
+      "difficulty": "easy",
+      "question": "A company receives a new CSV file in an S3 bucket several times a day and needs a small transformation to run automatically each time a file arrives. Which solution is the simplest serverless approach?",
+      "options": [
+        "Configure an S3 event notification to invoke an AWS Lambda function on object creation.",
+        "Schedule an AWS Glue job to run every minute to check for new files.",
+        "Create an Amazon EC2 instance that polls the bucket continuously.",
+        "Use Amazon Athena to trigger the transformation when a query runs."
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "S3 event notifications invoke Lambda directly on object creation, providing an event-driven, serverless trigger with no polling.",
+      "why_wrong": {
+        "1": "A Glue job polling every minute is heavier and more expensive than an event-driven Lambda trigger.",
+        "2": "An EC2 instance polling continuously adds infrastructure to manage and unnecessary cost.",
+        "3": "Athena is a query service and cannot trigger transformations on file arrival."
+      }
+    },
+    {
+      "id": "D3-011",
+      "domain": 3,
+      "topic": "Athena partitioning and performance",
+      "service": "Athena",
+      "difficulty": "medium",
+      "question": "An analyst queries an Athena table over three years of clickstream data in S3, but each query takes several minutes. The table is not partitioned and stores data as uncompressed JSON. Which TWO changes would most improve query performance? Select TWO.",
+      "options": [
+        "Partition the S3 data by event_date so queries can prune partitions they do not need.",
+        "Convert the data from uncompressed JSON to a columnar format such as Parquet.",
+        "Increase the Athena workgroup's per-query data limit.",
+        "Store all three years of data in a single large JSON file.",
+        "Run the queries through Amazon QuickSight instead of the Athena console."
+      ],
+      "correct": [
+        0,
+        1
+      ],
+      "explanation": "Partitioning enables partition pruning on event_date, and Parquet is columnar and compressed, so far less data is scanned per query.",
+      "why_wrong": {
+        "2": "A higher data limit allows larger scans; it does not make queries faster.",
+        "3": "A single large file prevents partition pruning and keeps full scans.",
+        "4": "QuickSight still runs Athena queries underneath, so performance does not change."
+      }
+    },
+    {
+      "id": "D3-012",
+      "domain": 3,
+      "topic": "QuickSight SPICE refresh monitoring",
+      "service": "QuickSight",
+      "difficulty": "medium",
+      "question": "A business team reports that an Amazon QuickSight dashboard shows yesterday's data even though the underlying Athena table was updated this morning. The dataset uses SPICE with a scheduled daily refresh. What should the data engineer check first?",
+      "options": [
+        "The SPICE dataset refresh history in QuickSight to see whether the latest scheduled refresh succeeded or failed.",
+        "The Athena workgroup's query result location in S3.",
+        "The QuickSight user's IAM permissions for the dashboard.",
+        "The CloudWatch Logs for the Athena query engine."
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "SPICE datasets are snapshots, so a dashboard shows stale data when its scheduled refresh failed or has not run; the refresh history shows the status and error.",
+      "why_wrong": {
+        "1": "The workgroup result location stores query output, not the SPICE refresh status.",
+        "2": "Dashboard permissions affect access, not whether the data is current.",
+        "3": "Athena engine logs do not record QuickSight SPICE refresh jobs."
+      }
+    },
+    {
+      "id": "D3-013",
+      "domain": 3,
+      "topic": "Cost optimization of Glue jobs",
+      "service": "Glue",
+      "difficulty": "medium",
+      "question": "A Glue ETL job processes 50 GB of data daily using 10 G.1X workers and takes 45 minutes. The job is mostly idle during the shuffle phase and the team wants to lower cost without changing the output. Which action is MOST likely to reduce cost?",
+      "options": [
+        "Reduce the number of workers and use G.2X workers only if profiling shows the job is memory-bound, after testing with fewer workers.",
+        "Increase the number of workers to 100 to finish faster.",
+        "Enable job bookmarks, which reduce the number of workers needed.",
+        "Convert the job to use Glue version 1.0."
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Glue cost is driven by worker-hours, so right-sizing the worker count after profiling reduces cost; adding workers usually increases total worker-hours.",
+      "why_wrong": {
+        "1": "More workers increase worker-hours and cost even if wall-clock time drops.",
+        "2": "Job bookmarks reduce reprocessed data, not the worker count for a given run.",
+        "3": "Glue 1.0 is older and does not reduce worker cost."
+      }
+    },
+    {
+      "id": "D3-014",
+      "domain": 3,
+      "topic": "Retry and error handling in Step Functions",
+      "service": "Step Functions",
+      "difficulty": "medium",
+      "question": "A Step Functions workflow calls a Lambda function that occasionally fails with transient throttling errors. The team wants the workflow to retry the Lambda task automatically with backoff, up to three times, before failing the execution. How should this be configured?",
+      "options": [
+        "Add a Retry field to the Lambda task state with ErrorEquals set to Lambda.ServiceException and Lambda.TooManyRequestsException, IntervalSeconds, BackoffRate, and MaxAttempts set to 3.",
+        "Add a Catch field to the Lambda task that sends the error to an SNS topic and ends the execution successfully.",
+        "Increase the Lambda function's timeout to 15 minutes.",
+        "Enable Step Functions Express Workflows for the state machine."
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The Retry field with the throttling error names, a backoff rate, and MaxAttempts 3 retries transient failures automatically before the execution fails.",
+      "why_wrong": {
+        "1": "A Catch field handles the error after retries are exhausted; it does not retry the task.",
+        "2": "A longer Lambda timeout does not retry a throttled invocation.",
+        "3": "Express Workflows change execution semantics and cost, but do not add retries."
+      }
+    },
+    {
+      "id": "D3-015",
+      "domain": 3,
+      "topic": "CloudWatch metrics for Kinesis",
+      "service": "Kinesis",
+      "difficulty": "medium",
+      "question": "A real-time ingestion pipeline uses Amazon Kinesis Data Streams. Consumers report that records are arriving late. A data engineer suspects the stream is throttled. Which CloudWatch metric should the engineer check first?",
+      "options": [
+        "WriteProvisionedThroughputExceeded, which counts records rejected because the stream's provisioned throughput was exceeded.",
+        "GetRecords.IteratorAgeMilliseconds, which measures how far behind consumers are.",
+        "IncomingRecords, which counts records written to the stream.",
+        "PutRecord.Success, which counts successful writes."
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "WriteProvisionedThroughputExceeded directly indicates producers are being throttled by provisioned throughput limits.",
+      "why_wrong": {
+        "1": "IteratorAge shows consumer lag, which is a symptom, not proof of producer throttling.",
+        "2": "IncomingRecords counts writes but does not show how many were rejected.",
+        "3": "PutRecord.Success counts successes and hides throttled attempts."
+      }
+    },
+    {
+      "id": "D3-016",
+      "domain": 3,
+      "topic": "Data quality monitoring with Glue",
+      "service": "Glue",
+      "difficulty": "easy",
+      "question": "A healthcare company must detect when the percentage of null values in a patient_id column exceeds 1% in the daily load, and alert the data quality team. Which AWS Glue feature is designed for this ongoing monitoring?",
+      "options": [
+        "AWS Glue Data Quality with a ruleset that includes a completeness rule and an alerting action when the rule fails.",
+        "AWS Glue crawlers, which infer schema from the source data.",
+        "AWS Glue job bookmarks, which track processed files.",
+        "AWS Glue Studio visual ETL, which builds jobs without code."
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Glue Data Quality rulesets can evaluate completeness rules on each run and trigger alerts when a rule fails, which is ongoing data-quality monitoring.",
+      "why_wrong": {
+        "1": "Crawlers infer schema; they do not evaluate null percentages or alert.",
+        "2": "Job bookmarks track processed files, not data quality.",
+        "3": "Glue Studio builds ETL jobs; it does not monitor data quality."
+      }
+    },
+    {
+      "id": "D3-017",
+      "domain": 3,
+      "topic": "Observability and lineage",
+      "service": "Glue",
+      "difficulty": "medium",
+      "question": "A data governance team needs to trace a column in a Redshift reporting table back to its source S3 files and the Glue job that transformed it. Which approach provides this lineage information?",
+      "options": [
+        "Use the AWS Glue Data Catalog and Glue job lineage features, supplemented by a data catalog tool that records job inputs, outputs, and column mappings.",
+        "Enable Amazon S3 server access logging on the source bucket.",
+        "Create a CloudWatch dashboard showing Glue job durations.",
+        "Query the Redshift STL_QUERY system table for the column name."
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Glue records job inputs and outputs in the Data Catalog, and lineage tooling built on it maps source columns through transformations to the target table.",
+      "why_wrong": {
+        "1": "S3 access logs show who accessed objects, not column-level transformation lineage.",
+        "2": "A duration dashboard shows performance, not data lineage.",
+        "3": "STL_QUERY records executed queries, not the lineage of a column through ETL jobs."
+      }
+    },
+    {
+      "id": "D3-018",
+      "domain": 3,
+      "topic": "Lambda error handling and DLQ",
+      "service": "Lambda",
+      "difficulty": "medium",
+      "question": "An AWS Lambda function processes S3 events and occasionally fails because of malformed input files. The team wants failed events preserved for later inspection instead of being lost. What should the team configure?",
+      "options": [
+        "Configure a dead-letter queue (DLQ) on the Lambda function using an Amazon SQS queue, so failed asynchronous invocations are sent there after retries.",
+        "Increase the Lambda function's memory to 10 GB.",
+        "Enable Lambda provisioned concurrency.",
+        "Set the Lambda function's timeout to 15 minutes."
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "A DLQ captures failed asynchronous invocations after retries are exhausted, preserving the event payload for inspection and reprocessing.",
+      "why_wrong": {
+        "1": "More memory does not preserve failed events or fix malformed input.",
+        "2": "Provisioned concurrency reduces cold starts; it does not store failed events.",
+        "3": "A longer timeout does not preserve failed events."
+      }
+    },
+    {
+      "id": "D3-019",
+      "domain": 3,
+      "topic": "Athena workgroup cost controls",
+      "service": "Athena",
+      "difficulty": "medium",
+      "question": "A company has several teams sharing one Amazon Athena workgroup, and one team's ad-hoc queries are consuming most of the budget. The data engineer needs to limit how much data each query can scan and alert when spending approaches a threshold. Select TWO controls that achieve this.",
+      "options": [
+        "Set a per-query data usage limit on the workgroup, which cancels queries that exceed the limit.",
+        "Create a CloudWatch alarm on the Athena workgroup's TotalExecutionTime metric.",
+        "Enable AWS Cost Explorer hourly granularity.",
+        "Assign each team its own workgroup with its own per-query and per-workgroup data limits.",
+        "Store query results in a different S3 bucket for each team."
+      ],
+      "correct": [
+        0,
+        3
+      ],
+      "explanation": "Per-query data limits cap scanned bytes per query, and separate workgroups let each team have its own limits and cost attribution.",
+      "why_wrong": {
+        "1": "TotalExecutionTime measures duration, not scanned bytes or spend, and does not cancel expensive queries.",
+        "2": "Cost Explorer reports spend after the fact; it does not enforce a scan limit.",
+        "4": "Separate result buckets do not limit how much data a query scans."
+      }
+    },
+    {
+      "id": "D3-020",
+      "domain": 3,
+      "topic": "Troubleshooting Athena query failures",
+      "service": "Athena",
+      "difficulty": "easy",
+      "question": "An Athena query fails with 'HIVE_PARTITION_SCHEMA_MISMATCH'. The table is partitioned by year, month, and day, and the data was recently reloaded. What is the most likely cause?",
+      "options": [
+        "The partition schema changed, for example a partition column's data type changed, so the partition metadata no longer matches the table schema.",
+        "The Athena workgroup ran out of query result storage in S3.",
+        "The user does not have permission to run Athena queries.",
+        "The S3 bucket is in a different AWS Region than Athena."
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "HIVE_PARTITION_SCHEMA_MISMATCH occurs when a partition's schema differs from the table schema, commonly after a reload changed a partition column's type.",
+      "why_wrong": {
+        "1": "Running out of result storage produces a different error about the result location.",
+        "2": "A permissions problem produces an access-denied error, not a schema mismatch.",
+        "3": "A cross-Region bucket produces a location error, not a partition schema mismatch."
+      }
+    },
+    {
+      "id": "D3-021",
+      "domain": 3,
+      "topic": "Redshift query performance tuning",
+      "service": "Redshift",
+      "difficulty": "medium",
+      "question": "Analysts run frequent queries on a large Redshift table filtered by order_date and joined on customer_id. Queries are slow because of full table scans. Which design change will MOST improve performance?",
+      "options": [
+        "Set order_date as the sort key and customer_id as the distribution key so queries prune unsorted regions and co-locate join rows.",
+        "Set customer_id as the sort key and order_date as the distribution key.",
+        "Enable automatic compression on all columns.",
+        "Increase the number of slices per node."
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "A sort key on the common filter column enables zone-map pruning, and distributing on the join key co-locates matching rows, reducing data movement.",
+      "why_wrong": {
+        "1": "Sorting on the join key and distributing on the filter column reverses the benefit and does not prune on order_date.",
+        "2": "Compression reduces storage but does not prune rows or co-locate joins.",
+        "3": "The number of slices per node is fixed by node type and cannot be changed."
+      }
+    },
+    {
+      "id": "D3-022",
+      "domain": 3,
+      "topic": "Pipeline alerting with SNS",
+      "service": "CloudWatch",
+      "difficulty": "easy",
+      "question": "A data pipeline writes processed files to S3 and a downstream team needs to know immediately when a new file arrives so they can start their own job. Which solution provides near-real-time notification with the least effort?",
+      "options": [
+        "Configure an S3 event notification to publish to an Amazon SNS topic that the downstream team subscribes to.",
+        "Schedule a daily email summarising files written to the bucket.",
+        "Create a CloudWatch alarm on the S3 NumberOfObjects metric.",
+        "Ask the downstream team to list the bucket every 15 minutes."
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "S3 event notifications publish to SNS on object creation, giving near-real-time alerts with no polling.",
+      "why_wrong": {
+        "1": "A daily summary is not near-real-time.",
+        "2": "NumberOfObjects changes slowly and an alarm on it is not a per-file notification.",
+        "3": "Polling every 15 minutes adds latency and unnecessary API calls."
+      }
+    },
+    {
+      "id": "D3-023",
+      "domain": 3,
+      "topic": "Step Functions error handling",
+      "service": "Step Functions",
+      "difficulty": "medium",
+      "question": "An ETL workflow built with AWS Step Functions must send a notification and stop gracefully when any task fails, instead of leaving the execution in a failed state with no alert. Which state should the workflow use to handle task failures?",
+      "options": [
+        "A Catch field on the task states that transitions to a notification task and then to a Fail or Succeed state as designed.",
+        "A Parallel state with two branches that both run the same task.",
+        "A Wait state of 60 seconds before each task.",
+        "A Choice state that checks the input before running any task."
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "A Catch field captures task errors and routes the execution to a defined error-handling path, such as sending a notification before ending.",
+      "why_wrong": {
+        "1": "A Parallel state runs branches concurrently; it does not handle errors.",
+        "2": "A Wait state only pauses execution; it does not catch failures.",
+        "3": "A Choice state routes on input values, not on task errors."
+      }
+    },
+    {
+      "id": "D3-024",
+      "domain": 3,
+      "topic": "Glue job tuning and DPUs",
+      "service": "Glue",
+      "difficulty": "medium",
+      "question": "A Glue job using DynamicFrames runs slowly during joins because of data skew: a few keys have millions of rows while most have very few. Which action is MOST likely to improve performance?",
+      "options": [
+        "Repartition or salt the skewed keys, or use a broadcast join for the small dimension table, to distribute work evenly across executors.",
+        "Increase the job timeout from 48 hours to 72 hours.",
+        "Enable job bookmarks on the job.",
+        "Change the output format from Parquet to CSV."
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Skew causes a few tasks to do most of the work; salting skewed keys or broadcasting the small table spreads the work evenly.",
+      "why_wrong": {
+        "1": "A longer timeout lets a slow job run longer; it does not fix skew.",
+        "2": "Job bookmarks affect reprocessing, not join skew.",
+        "3": "CSV is less efficient than Parquet and does not address skew."
+      }
+    },
+    {
+      "id": "D3-025",
+      "domain": 3,
+      "topic": "CloudWatch Logs Insights",
+      "service": "CloudWatch",
+      "difficulty": "medium",
+      "question": "An operations team needs to find how many times the error string 'NullPointerException' appeared in a Glue job's logs in the last 24 hours, grouped by hour. Which tool is designed for this ad-hoc log analysis?",
+      "options": [
+        "CloudWatch Logs Insights, using a query with filter and stats commands against the Glue job's log group.",
+        "Amazon Athena, querying the Glue Data Catalog directly.",
+        "AWS CloudTrail Insights, which analyses API call patterns.",
+        "Amazon QuickSight, connected to the CloudWatch Logs log group."
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "CloudWatch Logs Insights is built for ad-hoc queries over log groups, including filtering by text and aggregating counts by time.",
+      "why_wrong": {
+        "1": "Athena queries data in S3, not CloudWatch log groups directly.",
+        "2": "CloudTrail Insights analyses API activity, not application log text.",
+        "3": "QuickSight does not query CloudWatch Logs groups directly for this purpose."
+      }
+    },
+    {
+      "id": "D3-026",
+      "domain": 3,
+      "topic": "Kinesis Data Streams scaling",
+      "service": "Kinesis",
+      "difficulty": "hard",
+      "question": "A Kinesis Data Streams application experiences high GetRecords.IteratorAgeMilliseconds during peak hours, and consumers cannot keep up. The stream has 4 shards and producers write 8 MB/s at peak. Which change will MOST directly increase consumer throughput capacity?",
+      "options": [
+        "Increase the number of shards, because each shard provides additional read throughput for consumers.",
+        "Increase the data retention period from 24 hours to 7 days.",
+        "Enable server-side encryption on the stream.",
+        "Reduce the record size to under 1 KB."
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Each shard provides up to 2 MB/s of read throughput, so adding shards increases the total read capacity available to consumers.",
+      "why_wrong": {
+        "1": "Longer retention keeps data longer; it does not increase read throughput.",
+        "2": "Encryption does not change shard read throughput.",
+        "3": "Smaller records help slightly but do not add the read capacity that more shards provide."
+      }
+    },
+    {
+      "id": "D3-027",
+      "domain": 3,
+      "topic": "Data quality checks with Deequ and Glue",
+      "service": "Glue",
+      "difficulty": "hard",
+      "question": "A data engineer is adding data-quality verification to a Spark ETL job. The team needs checks that run inside the job and produce a pass/fail result that can stop the pipeline on failure. Select TWO approaches that satisfy this requirement.",
+      "options": [
+        "Use the Deequ library in the Spark job to define verification suites with constraints and check the verification result status before writing output.",
+        "Use AWS Glue Data Quality rulesets evaluated as part of the Glue job, failing the job when a rule fails.",
+        "Enable S3 versioning on the output bucket.",
+        "Run Amazon Athena queries manually after the job finishes.",
+        "Create an Amazon QuickSight dashboard showing row counts."
+      ],
+      "correct": [
+        0,
+        1
+      ],
+      "explanation": "Both Deequ verification suites and Glue Data Quality rulesets evaluate checks inside the pipeline and can fail the job when a check fails.",
+      "why_wrong": {
+        "2": "S3 versioning preserves old object versions; it does not evaluate data quality.",
+        "3": "Manual Athena queries after the job do not stop the pipeline on failure.",
+        "4": "A dashboard visualises metrics but does not enforce pass/fail gates."
+      }
+    },
+    {
+      "id": "D3-028",
+      "domain": 3,
+      "topic": "QuickSight dataset refresh failures",
+      "service": "QuickSight",
+      "difficulty": "medium",
+      "question": "A QuickSight dataset with a scheduled SPICE refresh fails every night with a timeout error. The dataset is based on a large Athena query that scans 2 TB of data. What is the MOST effective fix?",
+      "options": [
+        "Reduce the data scanned by the underlying query by partitioning the S3 data and filtering to only the needed columns and date range.",
+        "Increase the number of QuickSight authors on the account.",
+        "Change the SPICE refresh schedule from nightly to hourly.",
+        "Enable row-level security on the dataset."
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Reducing scanned data through partitioning, column pruning, and date filtering shortens the Athena query so the SPICE refresh completes before timing out.",
+      "why_wrong": {
+        "1": "More authors do not affect refresh performance.",
+        "2": "More frequent refreshes would run the same slow query more often, not fix the timeout.",
+        "3": "Row-level security controls access, not refresh duration."
+      }
+    },
+    {
+      "id": "D3-029",
+      "domain": 3,
+      "topic": "Cost optimization for Redshift",
+      "service": "Redshift",
+      "difficulty": "medium",
+      "question": "A company runs an Amazon Redshift cluster 24/7 but only queries it during business hours on weekdays. Which change will MOST reduce cost without losing data?",
+      "options": [
+        "Pause the cluster outside business hours using the Redshift scheduler, or use Redshift Serverless with usage-based billing.",
+        "Increase the node type to a larger instance.",
+        "Enable Redshift Spectrum for all tables.",
+        "Create additional read replicas of the cluster."
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Pausing a provisioned cluster stops compute charges while data persists, and Serverless bills only for usage, both cutting idle-hour cost.",
+      "why_wrong": {
+        "1": "Larger nodes increase hourly cost.",
+        "2": "Spectrum queries S3 data but does not reduce the running cluster's cost.",
+        "3": "Read replicas add cost rather than reducing it."
+      }
+    },
+    {
+      "id": "D3-030",
+      "domain": 3,
+      "topic": "EventBridge scheduling for pipelines",
+      "service": "EventBridge",
+      "difficulty": "easy",
+      "question": "A data engineering team needs a Glue job to run at 2:00 AM every day. Which service is the simplest way to schedule this recurring run?",
+      "options": [
+        "An Amazon EventBridge Scheduler schedule, or an EventBridge rule with a cron expression, that targets the Glue job.",
+        "An Amazon S3 event notification on the source bucket.",
+        "A CloudWatch Logs subscription filter on the Glue log group.",
+        "An Amazon Athena saved query with a schedule."
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "EventBridge supports cron-based schedules that can target a Glue job directly, which is the standard way to run jobs on a timetable.",
+      "why_wrong": {
+        "1": "S3 notifications fire on object changes, not on a time schedule.",
+        "2": "A Logs subscription filter reacts to log events, not to a clock.",
+        "3": "Athena saved queries do not schedule Glue jobs."
+      }
+    },
+    {
+      "id": "D3-031",
+      "domain": 3,
+      "topic": "Glue crawler troubleshooting",
+      "service": "Glue",
+      "difficulty": "easy",
+      "question": "A Glue crawler runs successfully but the resulting table has all columns typed as STRING, even though the source CSV files contain numbers and dates. The files have no header row. What is the MOST likely cause?",
+      "options": [
+        "The crawler was not configured with a custom classifier or schema hints, and without headers it cannot reliably infer numeric and date types.",
+        "The S3 bucket does not have encryption enabled.",
+        "The crawler's IAM role lacks s3:GetObject permission.",
+        "The Glue Data Catalog database is in a different Region."
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Without headers or a classifier, a crawler infers types conservatively and often defaults to STRING, especially for headerless CSV files.",
+      "why_wrong": {
+        "1": "Encryption does not affect type inference.",
+        "2": "A missing GetObject permission would cause the crawler to fail, not to infer STRING types.",
+        "3": "A cross-Region database would cause a different error, not STRING typing."
+      }
+    },
+    {
+      "id": "D3-032",
+      "domain": 3,
+      "topic": "Monitoring Glue job duration",
+      "service": "CloudWatch",
+      "difficulty": "medium",
+      "question": "A Glue job normally finishes in 20 minutes but recently takes 90 minutes. The team wants an alert whenever a run exceeds 45 minutes. Which approach provides this alert?",
+      "options": [
+        "Create a CloudWatch alarm on the Glue job's runtime metric, or use an EventBridge rule on job run state changes combined with a duration check.",
+        "Create a CloudWatch alarm on the S3 bucket size metric.",
+        "Enable AWS Config rules for Glue jobs.",
+        "Increase the job's worker count and hope the runtime drops."
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "A CloudWatch alarm on job runtime, or an EventBridge-based check on run duration, can fire when a run exceeds the 45-minute threshold.",
+      "why_wrong": {
+        "1": "S3 bucket size does not measure job runtime.",
+        "2": "AWS Config evaluates configuration compliance, not job runtime.",
+        "3": "Adding workers is a performance change, not an alerting mechanism."
+      }
+    },
+    {
+      "id": "D3-033",
+      "domain": 3,
+      "topic": "Athena query result reuse",
+      "service": "Athena",
+      "difficulty": "easy",
+      "question": "A team runs the same Athena reporting query every morning with identical SQL and identical underlying data, and pays for a full scan each time. Which Athena feature can avoid rescanning the data when nothing has changed?",
+      "options": [
+        "Athena query result reuse, which returns the previous result when the same query is run and the underlying data has not changed.",
+        "Athena workgroup query result encryption.",
+        "Athena federated queries to the source database.",
+        "Athena prepared statements with parameters."
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Query result reuse returns cached results for identical queries when the data is unchanged, avoiding a new scan and its cost.",
+      "why_wrong": {
+        "1": "Result encryption protects output; it does not avoid rescanning.",
+        "2": "Federated queries reach other sources; they do not cache Athena results.",
+        "3": "Prepared statements parameterise queries but still execute and scan data."
+      }
+    },
+    {
+      "id": "D3-034",
+      "domain": 3,
+      "topic": "Observability for data pipelines",
+      "service": "CloudWatch",
+      "difficulty": "medium",
+      "question": "A company operates dozens of Glue jobs, Lambda functions, and Step Functions workflows. The operations team wants a single place to view pipeline health, failures, and run durations across all of them. Select TWO services or features that together provide this centralised observability.",
+      "options": [
+        "Amazon CloudWatch dashboards combining metrics, logs, and alarms from Glue, Lambda, and Step Functions.",
+        "AWS Glue Data Quality rulesets for each table.",
+        "Amazon EventBridge rules that route failure events from Glue, Lambda, and Step Functions to a central SNS topic and a ticketing system.",
+        "Amazon S3 Storage Lens for bucket-level storage metrics.",
+        "Amazon Athena workgroups for query cost control."
+      ],
+      "correct": [
+        0,
+        2
+      ],
+      "explanation": "CloudWatch dashboards centralise metrics and logs across services, and EventBridge rules centralise failure events into one notification channel.",
+      "why_wrong": {
+        "1": "Data Quality rulesets check data values, not pipeline health across services.",
+        "3": "S3 Storage Lens covers storage, not pipeline execution health.",
+        "4": "Athena workgroups control query cost, not cross-service pipeline observability."
+      }
+    },
+    {
+      "id": "D3-035",
+      "domain": 3,
+      "topic": "Lambda timeout and retry design",
+      "service": "Lambda",
+      "difficulty": "medium",
+      "question": "A Lambda function triggered by S3 events processes large files and sometimes times out at the default 3 seconds. The function also fails on malformed files and is retried twice by Lambda. What is the BEST combination of fixes?",
+      "options": [
+        "Increase the function timeout to a value matching the workload, and add validation plus a dead-letter queue so malformed files do not retry endlessly.",
+        "Decrease the function memory to the minimum to save cost.",
+        "Enable provisioned concurrency with 100 concurrent executions.",
+        "Disable retries so the function never runs twice."
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "A timeout matched to the workload prevents premature timeouts, while validation and a DLQ stop malformed files from consuming retries and being lost.",
+      "why_wrong": {
+        "1": "Less memory usually slows the function and can cause more timeouts.",
+        "2": "Provisioned concurrency addresses cold starts, not timeouts or malformed input.",
+        "3": "Disabling retries loses failed events entirely instead of preserving them."
+      }
+    },
+    {
+      "id": "D3-036",
+      "domain": 3,
+      "topic": "Redshift concurrency scaling",
+      "service": "Redshift",
+      "difficulty": "medium",
+      "question": "A Redshift cluster experiences bursts of concurrent read queries every Monday morning, causing queueing. The team wants to handle bursts without permanently resizing the cluster. Which feature addresses this?",
+      "options": [
+        "Redshift concurrency scaling, which adds temporary extra cluster capacity to absorb bursts of concurrent queries.",
+        "Redshift Spectrum, which queries data in S3.",
+        "Enabling automatic vacuuming on all tables.",
+        "Switching all tables to use EVEN distribution."
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Concurrency scaling automatically adds transient capacity when concurrent query load spikes, without a permanent resize.",
+      "why_wrong": {
+        "1": "Spectrum queries external data; it does not add cluster compute for bursts.",
+        "2": "Vacuuming reclaims space and sorts data; it does not add burst capacity.",
+        "3": "EVEN distribution spreads rows evenly but does not add capacity for concurrency bursts."
+      }
+    },
+    {
+      "id": "D3-037",
+      "domain": 3,
+      "topic": "Data lineage with Glue Data Catalog",
+      "service": "Glue",
+      "difficulty": "easy",
+      "question": "An auditor asks which Glue jobs write to a particular table in the Glue Data Catalog. Where can the engineer find the jobs that use that table as a target?",
+      "options": [
+        "The Glue Data Catalog table details and the Glue job definitions, which record the tables each job reads from and writes to.",
+        "The CloudWatch Logs for the Glue jobs from the last 24 hours only.",
+        "The S3 bucket policy for the table's location.",
+        "The Athena query history."
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Glue job definitions record source and target tables, and the Data Catalog shows table metadata, so together they identify which jobs write to a table.",
+      "why_wrong": {
+        "1": "Recent logs alone do not provide a complete, durable record of job-to-table relationships.",
+        "2": "A bucket policy controls access, not job lineage.",
+        "3": "Athena history shows queries, not Glue job targets."
+      }
+    },
+    {
+      "id": "D3-038",
+      "domain": 3,
+      "topic": "Troubleshooting Kinesis consumer lag",
+      "service": "Kinesis",
+      "difficulty": "hard",
+      "question": "A Kinesis Data Streams consumer shows a steadily increasing GetRecords.IteratorAgeMilliseconds, while PutRecord latency remains normal. The consumer is a Lambda function with default settings. What is the MOST likely cause and fix?",
+      "options": [
+        "The consumer cannot keep up with the incoming record rate, so increase the number of shards or the Lambda parallelization factor so more records are processed concurrently.",
+        "The stream's retention period is too short, so increase it to 7 days.",
+        "The producer is sending records that are too large, so reduce the record size.",
+        "The stream needs server-side encryption enabled."
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Rising iterator age with normal producer latency means the consumer is behind; more shards or a higher Lambda parallelization factor adds concurrent processing capacity.",
+      "why_wrong": {
+        "1": "Longer retention keeps old records available; it does not speed up the consumer.",
+        "2": "Large records affect producer throughput, but PutRecord latency is normal here, so the bottleneck is consumer processing.",
+        "3": "Encryption does not affect consumer processing speed."
+      }
+    },
+    {
+      "id": "D3-039",
+      "domain": 3,
+      "topic": "Glue Data Quality anomaly detection",
+      "service": "Glue",
+      "difficulty": "hard",
+      "question": "A streaming analytics company wants Glue Data Quality to flag when the daily row count of an orders table suddenly drops by more than 30% compared with recent history, rather than checking a fixed threshold. Which Glue Data Quality feature supports this?",
+      "options": [
+        "Anomaly detection rules in Glue Data Quality, which compare current metrics against historical patterns to detect unusual changes.",
+        "A static RowCount rule with a fixed minimum value.",
+        "A Glue crawler schedule that runs every hour.",
+        "A CloudWatch alarm on the S3 NumberOfObjects metric."
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Glue Data Quality anomaly detection learns from historical metrics and flags deviations such as a sudden 30% row-count drop, unlike fixed thresholds.",
+      "why_wrong": {
+        "1": "A fixed RowCount rule cannot adapt to historical patterns or detect a relative drop.",
+        "2": "A crawler infers schema; it does not detect row-count anomalies.",
+        "3": "NumberOfObjects measures bucket objects, not table row-count anomalies."
+      }
+    },
+    {
+      "id": "D3-040",
+      "domain": 3,
+      "topic": "QuickSight performance and SPICE",
+      "service": "QuickSight",
+      "difficulty": "medium",
+      "question": "A QuickSight dashboard with several visuals is slow to load. The dataset is a direct query against Athena over a large S3 dataset. Which change will MOST improve dashboard load time?",
+      "options": [
+        "Import the dataset into SPICE so visuals query the fast in-memory engine instead of running live Athena queries on every load.",
+        "Add more QuickSight authors to the account.",
+        "Increase the Athena workgroup's per-query data limit.",
+        "Change the dashboard theme to a lighter colour."
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "SPICE stores the dataset in QuickSight's in-memory engine, so visuals load much faster than live queries against a large Athena dataset.",
+      "why_wrong": {
+        "1": "More authors do not change query performance.",
+        "2": "A higher data limit allows larger scans; it does not make them faster.",
+        "3": "A theme change is cosmetic and does not affect load time."
+      }
+    },
+    {
+      "id": "D3-041",
+      "domain": 3,
+      "topic": "Cost optimization across pipelines",
+      "service": "Athena",
+      "difficulty": "hard",
+      "question": "A company wants to reduce the total cost of its analytics pipelines, which use Glue ETL, Athena queries, and S3 storage. Select TWO actions that will reduce cost across these services.",
+      "options": [
+        "Convert Glue job outputs and Athena source data to compressed Parquet and partition by date, reducing both Glue processing and Athena scanned data.",
+        "Enable S3 Intelligent-Tiering or lifecycle rules to move infrequently accessed data to cheaper storage classes.",
+        "Run every Glue job with the maximum number of workers.",
+        "Store all data as uncompressed JSON in a single S3 prefix.",
+        "Disable CloudWatch Logs for all Glue jobs to save on log storage."
+      ],
+      "correct": [
+        0,
+        1
+      ],
+      "explanation": "Compressed, partitioned Parquet cuts Glue and Athena work, and Intelligent-Tiering or lifecycle rules cut S3 storage cost for cold data.",
+      "why_wrong": {
+        "2": "Maximum workers increase Glue worker-hours and cost.",
+        "3": "Uncompressed JSON in one prefix maximises Athena scan cost.",
+        "4": "Disabling logs removes troubleshooting visibility and saves little compared with compute and scan costs."
+      }
+    },
+    {
+      "id": "D3-042",
+      "domain": 3,
+      "topic": "Step Functions state machine design",
+      "service": "Step Functions",
+      "difficulty": "easy",
+      "question": "A data pipeline has five sequential ETL steps. If step three fails, the team wants the workflow to stop and alert the team, not continue to steps four and five. How does Step Functions behave by default when a task state fails without a Catch field?",
+      "options": [
+        "The execution fails and stops, and no subsequent states run.",
+        "The execution skips the failed state and continues with the next state.",
+        "The execution automatically retries the failed state forever.",
+        "The execution restarts from the first state."
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Without a Catch or Retry that succeeds, a failed task state fails the whole execution and later states do not run.",
+      "why_wrong": {
+        "1": "Step Functions does not skip failed states by default.",
+        "2": "Automatic retries only happen when a Retry field is configured, and never forever.",
+        "3": "An execution does not restart from the beginning on failure."
+      }
+    },
+    {
+      "id": "D3-043",
+      "domain": 3,
+      "topic": "CloudWatch alarm actions",
+      "service": "CloudWatch",
+      "difficulty": "easy",
+      "question": "A team wants a CloudWatch alarm to page the on-call engineer through Amazon SNS when Glue job failures exceed two in one hour. The alarm is created but no notifications arrive even though failures occur. What is the MOST likely misconfiguration?",
+      "options": [
+        "The SNS topic has no confirmed email or SMS subscription, or the alarm action is not configured to send to the SNS topic.",
+        "The CloudWatch alarm threshold is set in the wrong AWS Region.",
+        "The Glue job's IAM role lacks cloudwatch:PutMetricData permission.",
+        "The SNS topic name is too long."
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "An alarm only notifies when its action points to an SNS topic and that topic has a confirmed subscription; either missing piece silently drops notifications.",
+      "why_wrong": {
+        "1": "Alarms and metrics are Region-specific, but the scenario describes the alarm existing where failures occur.",
+        "2": "Glue does not need PutMetricData for its built-in metrics; the alarm reads them directly.",
+        "3": "Topic name length does not prevent delivery when the topic and subscription are valid."
+      }
+    },
+    {
+      "id": "D3-044",
+      "domain": 3,
+      "topic": "Athena federated queries monitoring",
+      "service": "Athena",
+      "difficulty": "medium",
+      "question": "A data engineer uses Athena federated queries to join S3 data with an on-premises database through a Lambda connector. Queries are intermittently slow. Which metric should the engineer check first to isolate the problem?",
+      "options": [
+        "The Lambda connector function's duration and error metrics in CloudWatch, since the connector fetches data from the external source.",
+        "The S3 bucket's storage class.",
+        "The QuickSight SPICE capacity.",
+        "The Glue Data Catalog's table count."
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The federated connector runs as a Lambda function, so its duration and errors show whether the external source or the connector is the bottleneck.",
+      "why_wrong": {
+        "1": "Storage class affects S3 retrieval cost, not federated connector latency.",
+        "2": "SPICE capacity is unrelated to Athena federated query performance.",
+        "3": "Table count does not explain intermittent federated query slowness."
+      }
+    },
+    {
+      "id": "D3-045",
+      "domain": 3,
+      "topic": "Glue job bookmark reset",
+      "service": "Glue",
+      "difficulty": "medium",
+      "question": "After a Glue job's output was accidentally deleted, the team needs to reprocess the last 7 days of source files. Job bookmarks are enabled and the job normally processes only new files. What should the team do?",
+      "options": [
+        "Reset the job bookmark so the next run reprocesses the source data, or run the job once with bookmarks disabled for the required date range.",
+        "Delete the Glue job and recreate it with the same name.",
+        "Increase the number of workers to 50 for one run.",
+        "Change the output bucket to a new bucket."
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Resetting the bookmark clears the processed-state so the job re-reads the source files, which is the supported way to reprocess historical data.",
+      "why_wrong": {
+        "1": "Recreating the job is unnecessary and loses job history and configuration.",
+        "2": "More workers do not change which files the bookmark considers already processed.",
+        "3": "A new output bucket does not make the job re-read source files."
+      }
+    },
+    {
+      "id": "D3-046",
+      "domain": 3,
+      "topic": "S3 lifecycle for pipeline cost",
+      "service": "Glue",
+      "difficulty": "easy",
+      "question": "A pipeline writes daily intermediate files to S3 that are only needed for 30 days, after which they can be deleted. Which feature automates this cleanup?",
+      "options": [
+        "An S3 lifecycle rule that expires objects in the intermediate prefix after 30 days.",
+        "An S3 bucket policy that denies access after 30 days.",
+        "A Glue job bookmark that tracks file age.",
+        "A CloudWatch alarm on the bucket size."
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "S3 lifecycle rules automatically expire or transition objects after a set age, which cleans up intermediate files without custom code.",
+      "why_wrong": {
+        "1": "A bucket policy controls access; it does not delete objects.",
+        "2": "Job bookmarks track processed files, not object expiration.",
+        "3": "An alarm only notifies; it does not delete objects."
+      }
+    },
+    {
+      "id": "D3-047",
+      "domain": 3,
+      "topic": "Redshift VACUUM and ANALYZE",
+      "service": "Redshift",
+      "difficulty": "medium",
+      "question": "After a large delete and reload of a Redshift table, queries on that table become slow and the query planner chooses poor join orders. Which maintenance operations should the engineer run?",
+      "options": [
+        "VACUUM to reclaim space and re-sort rows, and ANALYZE to update table statistics used by the query planner.",
+        "VACUUM only, because ANALYZE is automatic and never needed.",
+        "CREATE TABLE AS to copy the table without statistics.",
+        "Enable concurrency scaling on the cluster."
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "VACUUM reclaims space from deleted rows and re-sorts, while ANALYZE refreshes statistics so the planner picks better join orders.",
+      "why_wrong": {
+        "1": "ANALYZE is needed after large data changes to update statistics; VACUUM alone does not update them.",
+        "2": "Copying the table does not update planner statistics for the original table.",
+        "3": "Concurrency scaling adds capacity; it does not fix stale statistics or unsorted data."
+      }
+    },
+    {
+      "id": "D3-048",
+      "domain": 3,
+      "topic": "Automating operational tasks",
+      "service": "Lambda",
+      "difficulty": "medium",
+      "question": "A data team runs the same manual cleanup every Friday: delete temporary Athena query results older than 7 days from an S3 prefix and send a summary email. Select TWO AWS services that together can fully automate this weekly task.",
+      "options": [
+        "Amazon EventBridge Scheduler to trigger the task every Friday.",
+        "AWS Lambda to delete the old objects and publish a summary message to Amazon SNS.",
+        "Amazon QuickSight to delete the S3 objects.",
+        "AWS Glue Data Quality to send the email.",
+        "Amazon Kinesis Data Streams to schedule the task."
+      ],
+      "correct": [
+        0,
+        1
+      ],
+      "explanation": "EventBridge Scheduler provides the weekly trigger and Lambda performs the deletion and sends the summary through SNS.",
+      "why_wrong": {
+        "2": "QuickSight is a visualisation service; it cannot delete S3 objects.",
+        "3": "Glue Data Quality checks data values; it does not delete objects or send summary emails.",
+        "4": "Kinesis Data Streams ingests streaming data; it does not schedule weekly tasks."
+      }
+    },
+    {
+      "id": "D3-049",
+      "domain": 3,
+      "topic": "Kinesis Data Firehose delivery failures",
+      "service": "Kinesis",
+      "difficulty": "medium",
+      "question": "A Kinesis Data Firehose delivery stream writes records to S3 but some records fail to deliver because of transformation errors in a Lambda function. Where do the failed records go, and how can the team inspect them?",
+      "options": [
+        "Failed records are sent to the Firehose error output prefix in the destination S3 bucket when error output is configured, so the team can inspect them there.",
+        "Failed records are automatically deleted and cannot be recovered.",
+        "Failed records are stored in CloudWatch Logs as metric data.",
+        "Failed records are retried forever until they succeed."
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Firehose writes records that fail transformation or delivery to a configured S3 error output prefix, preserving them for inspection and reprocessing.",
+      "why_wrong": {
+        "1": "Failed records are not deleted when error output is configured; they are preserved in S3.",
+        "2": "CloudWatch Logs holds log events, not the failed record payloads.",
+        "3": "Firehose retries are bounded; failed records go to the error output rather than retrying forever."
+      }
+    },
+    {
+      "id": "D3-050",
+      "domain": 3,
+      "topic": "CloudWatch composite alarms",
+      "service": "CloudWatch",
+      "difficulty": "hard",
+      "question": "A critical pipeline is considered unhealthy only when two conditions occur together: the Glue job fails AND the downstream Athena table is not updated. The team wants a single alarm that fires only when both conditions are true. Which CloudWatch feature supports this?",
+      "options": [
+        "A CloudWatch composite alarm that combines the two underlying alarms with an AND rule.",
+        "A single CloudWatch metric alarm with two thresholds on the same metric.",
+        "An Amazon SNS topic with two subscriptions.",
+        "A CloudWatch dashboard with two widgets."
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Composite alarms combine multiple alarms with logical rules such as AND, so the composite fires only when all specified conditions are true.",
+      "why_wrong": {
+        "1": "A single metric alarm evaluates one metric against thresholds; it cannot AND two different conditions.",
+        "2": "An SNS topic delivers messages; it does not evaluate alarm logic.",
+        "3": "A dashboard visualises metrics; it does not fire alerts."
+      }
+    },
+    {
+      "id": "D3-051",
+      "domain": 3,
+      "topic": "Glue streaming job monitoring",
+      "service": "Glue",
+      "difficulty": "hard",
+      "question": "A Glue streaming job reads from Kinesis Data Streams and writes to S3. The team notices growing processing lag during peak traffic. Which CloudWatch metric best indicates the streaming job is falling behind?",
+      "options": [
+        "The Glue streaming job's processing delay or the Kinesis consumer iterator age, which grows when the job cannot keep up with incoming records.",
+        "The number of Glue crawlers that ran in the last hour.",
+        "The S3 bucket's total object count.",
+        "The Glue job's DPU usage during the initialisation phase."
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Processing delay and consumer iterator age measure how far behind the streaming job is relative to incoming records, which is the direct lag signal.",
+      "why_wrong": {
+        "1": "Crawler runs are unrelated to streaming job lag.",
+        "2": "Total object count grows as data is written; it does not measure processing lag.",
+        "3": "Initialisation DPU usage does not show whether the job is keeping up during peak traffic."
+      }
+    },
+    {
+      "id": "D3-052",
+      "domain": 3,
+      "topic": "Athena query tuning with EXPLAIN",
+      "service": "Athena",
+      "difficulty": "medium",
+      "question": "An Athena query that joins two large tables runs slowly. The engineer wants to see whether the query is scanning more data than expected and how the join is executed. Which statement helps inspect the query plan and scanned data?",
+      "options": [
+        "Run EXPLAIN on the query to view the execution plan, and check the Data scanned value in the query history.",
+        "Run SHOW TABLES to list the tables in the database.",
+        "Run DESCRIBE on the output S3 bucket.",
+        "Enable S3 access logging on the source bucket."
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "EXPLAIN shows the planned execution including join order, and the query history reports actual data scanned, revealing unnecessary scans.",
+      "why_wrong": {
+        "1": "SHOW TABLES lists tables; it does not show a query plan.",
+        "2": "DESCRIBE applies to tables, not to S3 buckets or query plans.",
+        "3": "S3 access logs record object access, not the Athena execution plan."
+      }
+    },
+    {
+      "id": "D3-053",
+      "domain": 3,
+      "topic": "QuickSight row-level security",
+      "service": "QuickSight",
+      "difficulty": "medium",
+      "question": "A company shares one QuickSight dashboard with regional managers, but each manager must see only their own region's sales data. Which QuickSight feature enforces this?",
+      "options": [
+        "Row-level security (RLS) with a dataset rules file that filters rows based on the viewer's username or group.",
+        "A separate dashboard for each region, published manually.",
+        "Column-level security that hides the region column from all users.",
+        "SPICE incremental refresh."
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Row-level security filters dataset rows per user or group, so each manager sees only their region while sharing one dashboard.",
+      "why_wrong": {
+        "1": "Separate dashboards duplicate maintenance and are not the RLS mechanism.",
+        "2": "Hiding the region column does not restrict which rows a user sees.",
+        "3": "Incremental refresh updates SPICE data; it does not filter rows per viewer."
+      }
+    },
+    {
+      "id": "D3-054",
+      "domain": 3,
+      "topic": "Lambda concurrency and throttling",
+      "service": "Lambda",
+      "difficulty": "hard",
+      "question": "A Lambda function that processes Kinesis records is throttled during traffic spikes, and the Kinesis iterator age grows. The account-level concurrency limit is shared with other applications. What is the BEST way to guarantee capacity for this critical function?",
+      "options": [
+        "Configure reserved concurrency for the function, which guarantees it a portion of the account's concurrency and isolates it from other functions.",
+        "Increase the function's timeout to 15 minutes.",
+        "Set the function's memory to the maximum of 10 GB.",
+        "Disable the function's dead-letter queue."
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Reserved concurrency dedicates a fixed number of concurrent executions to the function, protecting it from throttling caused by other functions sharing the account limit.",
+      "why_wrong": {
+        "1": "A longer timeout does not create concurrency capacity.",
+        "2": "More memory increases per-invocation resources, not concurrent execution slots.",
+        "3": "Disabling the DLQ removes failure handling; it does not add concurrency."
+      }
+    },
+    {
+      "id": "D3-055",
+      "domain": 3,
+      "topic": "Pipeline failure root-cause analysis",
+      "service": "CloudWatch",
+      "difficulty": "medium",
+      "question": "A nightly pipeline fails intermittently with no clear pattern. The team needs to correlate Glue job failures, Lambda errors, and Step Functions execution failures on a single timeline. Select TWO approaches that help with this root-cause analysis.",
+      "options": [
+        "Use CloudWatch Logs Insights to query logs from Glue, Lambda, and Step Functions together by time range and error text.",
+        "Create a CloudWatch dashboard with widgets for each service's error metrics over the same time window.",
+        "Delete all CloudWatch log groups older than one day.",
+        "Increase the retention period of every log group to 10 years.",
+        "Run each pipeline component manually one at a time."
+      ],
+      "correct": [
+        0,
+        1
+      ],
+      "explanation": "Logs Insights correlates error text across services on one timeline, and a shared dashboard aligns error metrics over the same window for visual correlation.",
+      "why_wrong": {
+        "2": "Deleting logs destroys the evidence needed for root-cause analysis.",
+        "3": "Longer retention preserves logs but does not itself correlate failures across services.",
+        "4": "Manual runs do not reproduce intermittent failures or correlate past events."
+      }
+    },
+    {
+      "id": "D3-056",
+      "domain": 3,
+      "topic": "Glue ETL job failure due to schema change",
+      "service": "Glue",
+      "difficulty": "hard",
+      "question": "A Glue job that writes to a Redshift table fails with a data type mismatch error after the source team added a new column and changed an existing column from INTEGER to BIGINT. The job uses a DynamicFrame with an explicit schema. What is the BEST fix?",
+      "options": [
+        "Update the job's schema mapping to match the new source schema, including the BIGINT type and the new column, and update the Redshift target column if needed.",
+        "Delete the Glue Data Catalog table and let the crawler recreate it.",
+        "Increase the job's worker count to 20.",
+        "Disable job bookmarks and rerun the job."
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The explicit schema in the job no longer matches the source, so updating the mapping and the target column type resolves the mismatch.",
+      "why_wrong": {
+        "1": "Recreating the catalog table does not fix the explicit schema in the job code.",
+        "2": "More workers do not resolve a data type mismatch.",
+        "3": "Bookmarks affect reprocessing, not schema mapping."
+      }
+    },
+    {
+      "id": "D3-057",
+      "domain": 3,
+      "topic": "Redshift sort key maintenance",
+      "service": "Redshift",
+      "difficulty": "easy",
+      "question": "A Redshift table sorted by event_date is loaded daily with new rows, but queries filtering on event_date have become slower over several months. The table has many unsorted rows. What maintenance should the engineer perform?",
+      "options": [
+        "Run VACUUM SORT ONLY on the table to re-sort the unsorted region and restore zone-map pruning.",
+        "Run ANALYZE only, because sorting is handled automatically on every load.",
+        "Drop and recreate the table every week.",
+        "Change the distribution style to ALL."
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "VACUUM SORT ONLY re-sorts the unsorted region created by incremental loads, restoring the sort key's pruning benefit for event_date filters.",
+      "why_wrong": {
+        "1": "ANALYZE updates statistics but does not re-sort rows.",
+        "2": "Dropping and recreating the table is disruptive and unnecessary when VACUUM can re-sort it.",
+        "3": "ALL distribution replicates the table to every node; it does not fix unsorted rows."
+      }
+    },
+    {
+      "id": "D3-058",
+      "domain": 3,
+      "topic": "Data quality SLA monitoring",
+      "service": "Glue",
+      "difficulty": "medium",
+      "question": "A data platform team promises downstream consumers that the daily orders table will be at least 99% complete on the order_id column. The team needs to track this completeness percentage over time and alert if it drops below the threshold. Which combination is the BEST fit?",
+      "options": [
+        "A Glue Data Quality ruleset with an IsComplete rule on order_id, with rule outcomes published to CloudWatch metrics for trending and alarming.",
+        "A Glue crawler that runs after each load.",
+        "An S3 lifecycle rule on the output prefix.",
+        "A QuickSight dashboard with no underlying dataset refresh."
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Glue Data Quality evaluates the completeness rule on each run, and publishing outcomes to CloudWatch enables trending and alarming against the 99% SLA.",
+      "why_wrong": {
+        "1": "A crawler infers schema; it does not measure completeness or alert.",
+        "2": "A lifecycle rule manages object storage, not data completeness.",
+        "3": "A dashboard without a refreshed dataset cannot track the current completeness percentage."
+      }
+    },
+    {
+      "id": "D3-059",
+      "domain": 3,
+      "topic": "EventBridge dead-letter handling",
+      "service": "EventBridge",
+      "difficulty": "medium",
+      "question": "An EventBridge rule targets a Lambda function for pipeline notifications, but the Lambda function is occasionally throttled and some events are lost. How can the team ensure failed event deliveries are preserved for later retry?",
+      "options": [
+        "Configure a dead-letter queue (DLQ) on the EventBridge rule target, using an SQS queue to capture events that fail delivery after retries.",
+        "Increase the EventBridge rule's event pattern to match more events.",
+        "Enable CloudTrail for EventBridge.",
+        "Set the Lambda function's reserved concurrency to zero."
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "An EventBridge target DLQ captures events that fail delivery after retries, preserving them in SQS for inspection and replay.",
+      "why_wrong": {
+        "1": "A broader event pattern matches more events; it does not preserve failed deliveries.",
+        "2": "CloudTrail records API calls; it does not store failed event deliveries.",
+        "3": "Zero reserved concurrency would prevent the function from running at all."
+      }
+    },
+    {
+      "id": "D3-060",
+      "domain": 3,
+      "topic": "Athena workgroup query monitoring",
+      "service": "Athena",
+      "difficulty": "easy",
+      "question": "A data engineer wants to identify which Athena queries in a workgroup scanned the most data last week. Where can the engineer find per-query scanned bytes and execution time?",
+      "options": [
+        "The Athena query history in the console, or the CloudWatch metrics and query execution records for the workgroup.",
+        "The S3 bucket's access logs only.",
+        "The Glue Data Catalog table properties.",
+        "The QuickSight dataset refresh history."
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Athena query history records per-query data scanned and execution time, and workgroup metrics in CloudWatch provide the same operational view.",
+      "why_wrong": {
+        "1": "S3 access logs show object access, not per-query scanned bytes.",
+        "2": "Catalog table properties describe schema, not query execution statistics.",
+        "3": "QuickSight refresh history covers SPICE refreshes, not Athena query scans."
+      }
+    },
+    {
+      "id": "D3-061",
+      "domain": 3,
+      "topic": "Step Functions and Lambda orchestration",
+      "service": "Step Functions",
+      "difficulty": "hard",
+      "question": "A company is migrating a fragile cron-based ETL process to AWS Step Functions. The new workflow must run a Glue job, wait for it to finish, then run a Lambda validation step, and only then load results into Redshift. Select TWO Step Functions features that make this reliable orchestration possible.",
+      "options": [
+        "The Glue StartJobRun task integration with .sync, which waits for the Glue job to complete before moving to the next state.",
+        "A Task state that invokes the Lambda validation function, with Retry and Catch fields for transient failures.",
+        "A Map state that runs all steps in parallel with no ordering.",
+        "A Wait state of exactly 24 hours between every step.",
+        "A Choice state that routes directly to the Redshift load without checking whether the Glue job finished."
+      ],
+      "correct": [
+        0,
+        1
+      ],
+      "explanation": "The .sync integration waits for the Glue job to finish, and a Lambda Task state with Retry and Catch handles the validation step reliably.",
+      "why_wrong": {
+        "2": "A Map state runs branches in parallel; it does not enforce the required sequential ordering.",
+        "3": "A fixed 24-hour wait between steps adds unnecessary delay and does not check job completion.",
+        "4": "Routing to the load without checking job completion could load incomplete or missing results."
+      }
+    },
+    {
+      "id": "D3-062",
+      "domain": 3,
+      "topic": "CloudWatch Logs retention and cost",
+      "service": "CloudWatch",
+      "difficulty": "easy",
+      "question": "A team discovers that CloudWatch Logs storage costs are growing because Glue job log groups retain logs indefinitely. Which change reduces log storage cost while keeping recent logs for troubleshooting?",
+      "options": [
+        "Set a retention period such as 30 days on the Glue job log groups so older logs expire automatically.",
+        "Delete the log groups immediately after every job run.",
+        "Disable CloudWatch Logs for Glue jobs entirely.",
+        "Increase the log retention period to 10 years."
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "A finite retention period keeps recent logs for troubleshooting while automatically expiring older logs, reducing storage cost.",
+      "why_wrong": {
+        "1": "Deleting logs after every run removes the evidence needed to troubleshoot failures.",
+        "2": "Disabling logs removes all troubleshooting visibility.",
+        "3": "A 10-year retention increases storage cost rather than reducing it."
+      }
+    },
+    {
+      "id": "D3-063",
+      "domain": 3,
+      "topic": "Troubleshooting slow Glue jobs",
+      "service": "Glue",
+      "difficulty": "medium",
+      "question": "A Glue job that processes a 100 GB dataset takes 3 hours, but CloudWatch shows most executors are idle while one executor runs at 100% CPU. The job reads from a single large S3 file. What is the MOST likely cause?",
+      "options": [
+        "The single large input file cannot be split effectively, so one task processes most of the data while other executors sit idle.",
+        "The job has too many workers configured.",
+        "The S3 bucket is in the wrong Region.",
+        "The Glue Data Catalog is out of date."
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "A single unsplittable file limits parallelism because one task reads most of the data, leaving other executors idle.",
+      "why_wrong": {
+        "1": "Too many workers would show many idle executors, but the root cause is the unsplittable input, not the worker count.",
+        "2": "A wrong Region would affect latency for all tasks, not create a single hot executor.",
+        "3": "An out-of-date catalog affects schema, not task parallelism."
+      }
+    },
+    {
+      "id": "D3-064",
+      "domain": 3,
+      "topic": "QuickSight dashboard sharing and access",
+      "service": "QuickSight",
+      "difficulty": "easy",
+      "question": "A data engineer shares a QuickSight dashboard with a new analyst, but the analyst sees an error that the dataset cannot be accessed. The dashboard itself loads for other users. What should the engineer check first?",
+      "options": [
+        "Whether the dataset's underlying data source permissions, such as the Athena workgroup and S3 access, allow the analyst's QuickSight service role to read the data.",
+        "Whether the analyst's browser cache needs clearing.",
+        "Whether the dashboard theme is compatible with the analyst's account.",
+        "Whether the SPICE capacity is full."
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "QuickSight accesses data through its service role, so missing Athena or S3 permissions on the underlying source cause dataset access errors for new users.",
+      "why_wrong": {
+        "1": "A browser cache issue would not produce a dataset access error.",
+        "2": "A theme does not affect dataset permissions.",
+        "3": "Full SPICE capacity would block dataset creation or refresh, not produce a per-user access error on an existing dashboard."
+      }
+    },
+    {
+      "id": "D3-065",
+      "domain": 3,
+      "topic": "Redshift query monitoring with system tables",
+      "service": "Redshift",
+      "difficulty": "medium",
+      "question": "A Redshift administrator wants to find the longest-running queries from the last 7 days and see which users ran them. Which system view should the administrator query?",
+      "options": [
+        "SVL_QLOG or STL_QUERY, which record query history including start time, elapsed time, and user.",
+        "STL_LOAD_ERRORS, which records data loading errors.",
+        "SVV_TABLE_INFO, which shows table storage information.",
+        "STL_WLM_QUERY, which only shows queries currently in WLM queues."
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "SVL_QLOG and STL_QUERY retain query history with elapsed time and user information, which identifies the longest-running queries and who ran them.",
+      "why_wrong": {
+        "1": "STL_LOAD_ERRORS covers load errors, not general query history.",
+        "2": "SVV_TABLE_INFO describes table storage, not query runtimes.",
+        "3": "STL_WLM_QUERY focuses on WLM queue states rather than full 7-day query history."
+      }
+    },
+    {
+      "id": "D3-066",
+      "domain": 3,
+      "topic": "Data pipeline observability best practices",
+      "service": "CloudWatch",
+      "difficulty": "hard",
+      "question": "A company is designing observability for a new multi-step data pipeline built with Glue, Step Functions, Lambda, and Redshift. The team wants failures to be detected quickly, root causes to be traceable, and on-call engineers to be paged only for genuine failures. Select TWO practices that together best achieve this.",
+      "options": [
+        "Emit structured logs and metrics from each pipeline step to CloudWatch, with alarms on failure metrics that notify on-call through SNS.",
+        "Use AWS X-Ray or CloudWatch log correlation with execution IDs passed between steps so a single failure can be traced end to end.",
+        "Send every log line from every step to the on-call engineer's email inbox.",
+        "Disable all alarms during business hours to reduce noise.",
+        "Store all pipeline logs only on the engineer's laptop."
+      ],
+      "correct": [
+        0,
+        1
+      ],
+      "explanation": "Centralised CloudWatch metrics and alarms enable fast failure detection and paging, while correlated execution IDs make end-to-end tracing possible.",
+      "why_wrong": {
+        "2": "Emailing every log line creates noise and buries genuine failures.",
+        "3": "Disabling alarms during business hours leaves failures undetected when the team is working.",
+        "4": "Local-only log storage prevents shared access and correlation during incidents."
+      }
+    }
+  ]
+}
